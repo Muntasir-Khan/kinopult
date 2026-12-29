@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Кинопульт</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="theme-color" content="#07080b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -1313,11 +1315,15 @@ $('#pickerBody').addEventListener('click', e => { if(pickHandler) pickHandler(e.
 $('#setBtn').onclick = () => {
   openPicker(`<div class="pickHead"><div><h3>Настройки</h3></div><div class="pickBtns"><button class="btn f" data-close="1">${ICON.back}Назад</button></div></div>
     <h4>Рейтинг на карточках</h4>${chips(SRCS, x => RSRC===x, 'gsrc')}
+    <h4>Часы</h4>${chips([[5,'Казахстан, UTC+5'],[3,'Москва, UTC+3'],[6,'UTC+6'],['auto','Как на устройстве']], x => TZ===x, 'tz')}
     <h4>Адрес rezka</h4><p>Если зеркало сменится — впишите новое.</p>
     <form class="searchField" id="rzForm"><input class="f" id="rzIn" value="${esc(REZKA)}" autocomplete="off"></form>
     <div class="btns"><button class="btn main f" id="rzSave">Сохранить адрес</button><button class="btn f" id="exp">Копия закладок</button><button class="btn f" id="imp">Восстановить из копии</button><button class="btn f" id="clr">Обновить данные</button></div>
     <p id="expOut" style="word-break:break-all;font-size:calc(15*var(--u));margin-top:calc(20*var(--u))"></p>
     <p class="fine">Источники: Кинопоиск (poiskkino.dev, резерв — kinopoiskapiunofficial.tech), OMDb для IMDb, TMDB. Сейчас каталог работает через ${kpSource==='alt'?'резервный':'основной'} Кинопоиск. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>`, el => {
+      const z = el.closest('[data-tz]');
+      if(z){ TZ = z.dataset.tz==='auto' ? 'auto' : +z.dataset.tz; store.set('tz', TZ); tick();
+        $$('#pickerBody [data-tz]').forEach(x => x.classList.toggle('on', x===z)); return }
       const b = el.closest('[data-gsrc]'); if(!b) return;
       RSRC = b.dataset.gsrc; store.set('rsrc', RSRC);
       Object.keys(catState).forEach(k => { catState[k].src = RSRC; resetCat(k) });
@@ -1464,7 +1470,10 @@ document.addEventListener('keydown', e => {
 });
 
 /* ====== старт ====== */
-const tick = () => $('#clock').textContent = new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+// Часы: в старых телевизорах Алматы ещё UTC+6 (с 2024 года — UTC+5), поэтому по умолчанию считаем от UTC сами
+let TZ = store.get('tz', 5);
+const tick = () => { const auto = TZ === 'auto', d = auto ? new Date() : new Date(Date.now() + TZ*36e5);
+  $('#clock').textContent = d.toLocaleTimeString('ru-RU', auto ? {hour:'2-digit',minute:'2-digit'} : {hour:'2-digit',minute:'2-digit',timeZone:'UTC'}) };
 tick(); setInterval(tick, 15000);
 history.replaceState({view:'home'}, '');
 (async () => {
