@@ -154,6 +154,27 @@ body.navPinned .heroInfo{max-width:calc(1420*var(--u))}
 .simWrap .rowTitle{padding-left:calc(96*var(--u))}
 .simWrap .rail{padding-left:calc(96*var(--u))}
 
+
+/* люди */
+.pcard{flex:none;width:calc(176*var(--u));text-align:center;border-radius:calc(16*var(--u));padding:calc(6*var(--u)) 0}
+.pcard .pp{width:calc(150*var(--u));height:calc(150*var(--u));border-radius:50%;margin:0 auto;background:var(--s2) center 22%/cover no-repeat;box-shadow:0 calc(10*var(--u)) calc(30*var(--u)) rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font-size:calc(40*var(--u));font-weight:800;color:var(--gold);transition:box-shadow .2s}
+.pcard b{display:block;margin-top:calc(14*var(--u));font-size:calc(20*var(--u));font-weight:700;line-height:1.2;max-height:2.4em;overflow:hidden;color:#d8dbe0}
+.pcard small{display:block;margin-top:calc(5*var(--u));font-size:calc(17*var(--u));line-height:1.25;color:var(--muted);max-height:2.5em;overflow:hidden}
+.pcard.crew small{color:var(--gold2)}
+.pcard:focus{transform:scale(1.08)}
+.pcard:focus .pp{box-shadow:0 0 0 calc(4*var(--u)) var(--text),0 calc(20*var(--u)) calc(44*var(--u)) rgba(0,0,0,.8)}
+.pcard:focus b{color:var(--text)}
+.grid .pcard{width:100%}
+.phead{position:relative;display:flex;align-items:flex-start;padding:calc(250*var(--u)) calc(96*var(--u)) calc(10*var(--u))}
+.pphoto{width:calc(250*var(--u));height:calc(250*var(--u));border-radius:50%;flex:none;margin-right:calc(56*var(--u));background:var(--s2) center 20%/cover no-repeat;box-shadow:0 calc(20*var(--u)) calc(60*var(--u)) rgba(0,0,0,.7);border:calc(3*var(--u)) solid rgba(217,178,111,.45);display:flex;align-items:center;justify-content:center;font-size:calc(80*var(--u));font-weight:900;color:var(--gold)}
+.pinfo{max-width:calc(1250*var(--u));min-width:0}
+.pinfo h1{font-size:calc(68*var(--u));font-weight:900;letter-spacing:-.04em;line-height:1.02;margin:calc(10*var(--u)) 0 calc(14*var(--u))}
+.pinfo .overview{-webkit-line-clamp:5;max-width:none}
+.pfilters{display:flex;flex-wrap:wrap;align-items:center;padding:calc(24*var(--u)) calc(96*var(--u)) calc(6*var(--u))}
+.pfilters .seg{margin:0 calc(34*var(--u)) calc(12*var(--u)) 0;flex-wrap:wrap}
+.grid.pgrid{padding:calc(14*var(--u)) calc(96*var(--u)) calc(90*var(--u))}
+.scopes{margin-top:calc(26*var(--u))}
+
 /* ---------- билборд ---------- */
 .hero{position:absolute;top:0;left:0;right:0;height:calc(1000*var(--u));z-index:0;overflow:hidden}
 .hero .bg{position:absolute;top:0;left:0;right:0;bottom:0;background:center 18%/cover no-repeat;opacity:0;transition:opacity .9s;transform:scale(1.02)}
@@ -361,6 +382,7 @@ let REZKA = store.get('rezka', DEFAULT_REZKA);
 let RSRC = store.get('rsrc', 'kp');            // какой рейтинг показывать: kp | imdb | avg
 const TIMG = (p, w) => p ? `https://image.tmdb.org/t/p/${w||'w342'}${p}` : '';
 const ICON = {
+  film:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg>',
   dice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/></svg>',
   play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>',
@@ -617,7 +639,7 @@ function card(it, opts){
   const k = reg(it);
   return `<button class="card f" data-item="${k}">
     <div class="p" style="${it.poster?`background-image:url('${it.poster}')`:''}">${it.poster?'':`<div class="ph">${esc(it.title)}</div>`}${flagOf(it, opts.showNext)}${pillHTML(it, opts.src)}</div>
-    <div class="t">${esc(it.title)}</div><div class="y">${[it.year, it.type==='tv'?'Сериал':''].filter(Boolean).join(' · ')}</div>
+    <div class="t">${esc(it.title)}</div><div class="y">${[it.year, it.type==='tv'?'Сериал':'', opts.role && it.role ? esc(it.role) : ''].filter(Boolean).join(' · ')}</div>
   </button>`;
 }
 function lcard(it, opts){
@@ -1110,36 +1132,98 @@ views.saved = (v, prev) => {
 };
 
 /* --- поиск --- */
-let lastQuery = '';
+let lastQuery = '', searchScope = 'all';
+const SCOPES = [['all','Всё'],['movie','Фильмы'],['tv','Сериалы'],['anime','Аниме'],['cartoon','Мультфильмы'],['people','Люди']];
+const initials = n => String(n||'').split(/\s+/).filter(Boolean).slice(0,2).map(w => w[0]).join('').toUpperCase();
+function pcard(x){
+  const img = x.photo ? `background-image:url('${x.photo}')` : '';
+  return `<button class="pcard f ${x.crew?'crew':''}" data-person="${x.id}"><div class="pp" style="${img}">${x.photo?'':esc(initials(x.name))}</div><b>${esc(x.name)}</b>${x.role?`<small>${esc(x.role)}</small>`:''}</button>`;
+}
+const peopleRow = (title, list) => list.length ? `<div class="row"><div class="rowTitle">${title}</div><div class="rail">${list.map(pcard).join('')}</div></div>` : '';
+const personOf = x => ({id:x.id, name:x.name, photo:TIMG(x.profile_path,'w185'),
+  role:({Acting:'Актёр', Directing:'Режиссёр', Writing:'Сценарист', Production:'Продюсер'}[x.known_for_department]||'') + ((x.known_for||[])[0] ? ' · ' + ((x.known_for[0].title||x.known_for[0].name)||'') : '')});
+// какого вида тайтл: по жанрам Кинопоиска
+const kindOf = it => { const g = (it.genres||[]).map(x => String(x).toLowerCase());
+  return g.indexOf('аниме')>=0 ? 'anime' : g.indexOf('мультфильм')>=0 ? 'cartoon' : it.type==='tv' ? 'tv' : 'movie' };
+async function searchTitles(q, scope){
+  if(scope==='all'){
+    try{ const d = await altGet('v2.1/films/search-by-keyword', {keyword:q, page:1}); const r = (d.films||[]).map(altDoc).map(normK).filter(x => x.title); if(r.length) return r }catch(e){}
+    try{ const d = await kp('v1.4/movie/search', {query:q, limit:42}); return (d.docs||[]).map(normK).filter(x => x.title) }
+    catch(e){ const d = await tmdb('search/multi', {query:q}); return (d.results||[]).filter(x => x.media_type!=='person').map(x => normT(x)) }
+  }
+  // по видам: обычный поиск по названию (2 страницы) + самые популярные совпадения, вид отбираем сами
+  const jobs = [1,2].map(pg => altGet('v2.1/films/search-by-keyword', {keyword:q, page:pg}).then(d => (d.films||[]).map(altDoc)).catch(() => []));
+  jobs.push(altGet('v2.2/films', {keyword:q, order:'NUM_VOTE', type:scope==='movie' ? 'FILM' : scope==='tv' ? 'TV_SERIES' : 'ALL', page:1}).then(d => (d.items||[]).map(altDoc)).catch(() => []));
+  const seen = {}; let list = [];
+  (await Promise.all(jobs)).forEach(l => l.map(normK).forEach(x => { if(x.id && !seen[x.id]){ seen[x.id] = 1; list.push(x) } }));
+  if(!list.length){ try{ const d = await kp('v1.4/movie/search', {query:q, limit:42}); list = (d.docs||[]).map(normK) }catch(e){} }
+  return list.filter(x => x.title && kindOf(x)===scope);
+}
 views.search = () => {
   $('#view').innerHTML = `<div class="page"><div class="searchBox">
-      <form class="searchField" id="sForm">${ICON.search}<input class="f" id="sQ" placeholder="Фильм, сериал, аниме…" autocomplete="off" value="${esc(lastQuery)}"></form>
-      <div class="btns"><button class="btn main f" id="sGo">${ICON.search}Найти</button><button class="btn f" id="sRezka">Искать сразу на rezka</button></div>
+      <form class="searchField" id="sForm">${ICON.search}<input class="f" id="sQ" placeholder="Фильм, сериал, аниме, актёр, режиссёр…" autocomplete="off" value="${esc(lastQuery)}"></form>
+      <div class="opts scopes">${SCOPES.map(o => `<button class="chip f ${searchScope===o[0]?'on':''}" data-scope="${o[0]}">${o[1]}</button>`).join('')}</div>
+      <div class="btns" style="margin-top:0"><button class="btn main f" id="sGo">${ICON.search}Найти</button><button class="btn f" id="sRezka">Искать сразу на rezka</button></div>
     </div><div id="sRes"></div></div>`;
+  let runTok = 0;
   const run = async () => {
     const q = $('#sQ').value.trim(); if(!q) return; lastQuery = q;
+    const tok = ++runTok, scope = searchScope;
     $('#sRes').innerHTML = skeleton(7);
-    let items = [];
-    try{ const d = await altGet('v2.1/films/search-by-keyword', {keyword:q, page:1}); items = (d.films||[]).map(altDoc).map(normK).filter(x => x.title) }catch(e){}
-    if(!items.length){ try{ const d = await kp('v1.4/movie/search', {query:q, limit:42}); items = (d.docs||[]).map(normK).filter(x => x.title) }
-      catch(e){ try{ const d = await tmdb('search/multi', {query:q}); items = (d.results||[]).filter(x => x.media_type!=='person').map(x => normT(x)) }catch(e2){} } }
-    $('#sRes').innerHTML = items.length ? `<div class="rowTitle">Результаты</div><div class="grid">${items.map(i=>card(i)).join('')}</div>` : `<div class="note">Ничего не нашлось. Попробуйте «Искать сразу на rezka».</div>`;
-    const c = $('#sRes .card'); if(c) c.focus();
+    let html = '';
+    if(scope==='people' || scope==='all'){
+      let people = [];
+      try{ const d = await tmdb('search/person', {query:q}); people = (d.results||[]).filter(x => scope==='people' || (x.profile_path && x.popularity >= 2)).map(personOf) }catch(e){}
+      if(scope==='people') html = people.length ? `<div class="rowTitle">Люди</div><div class="grid">${people.map(pcard).join('')}</div>` : '';
+      else html = peopleRow('Люди', people.slice(0, 10));
+    }
+    if(scope!=='people'){
+      let items = [];
+      try{ items = await searchTitles(q, scope) }catch(e){}
+      if(items.length) html += `<div class="rowTitle">${scope==='all' ? 'Фильмы и сериалы' : SCOPES.find(o => o[0]===scope)[1]}</div><div class="grid">${items.map(i => card(i)).join('')}</div>`;
+    }
+    if(tok !== runTok || view !== 'search') return;
+    $('#sRes').innerHTML = html || `<div class="note">Ничего не нашлось. Попробуйте другую вкладку или «Искать сразу на rezka».</div>`;
+    const c = $('#sRes .f'); if(c) c.focus();
   };
   $('#sForm').onsubmit = e => { e.preventDefault(); $('#sQ').blur(); run() };
   $('#sGo').onclick = run;
   $('#sRezka').onclick = () => { const q=$('#sQ').value.trim(); if(q) rezkaSearch(q) };
+  $$('[data-scope]').forEach(b => b.onclick = () => { searchScope = b.dataset.scope; $$('[data-scope]').forEach(x => x.classList.toggle('on', x===b)); if($('#sQ').value.trim()) run() });
   if(lastQuery) run(); else $('#sQ').focus();
 };
 
-/* ====== подробнее ====== */
-let detailTok = 0;
-async function openDetail(it, opts){
-  opts = opts || {}; const tok = ++detailTok;
+/* ====== подробнее: стопка слоёв (фильм → человек → фильм…), «Назад» — на шаг ====== */
+let detailTok = 0, mstack = [];
+const detailOpen = () => $('#detail').classList.contains('open');
+function snapshot(){
+  const top = mstack[mstack.length-1]; if(!top) return;
+  const a = document.activeElement, k = a && a.dataset && a.closest && a.closest('#detailBody') ? Object.keys(a.dataset)[0] : null;
+  top.focus = k ? [k, a.dataset[k]] : null; top.scroll = $('#detailBody').scrollTop;
+}
+const dsel = (k, v) => `#detailBody [data-${k.replace(/[A-Z]/g, m => '-'+m.toLowerCase())}="${String(v).replace(/"/g,'')}"]`;
+function pushLayer(entry, replace){
+  if(detailOpen()){
+    snapshot();
+    if(replace && mstack.length) mstack[mstack.length-1] = entry;
+    else { history.pushState({view:view, modal:1, depth:mstack.length+1}, ''); mstack.push(entry) }
+  } else { openModal('#detail'); mstack = [entry] }
+  renderLayer(entry, false);
+}
+function renderLayer(entry, restore){ if(entry.kind==='person') renderPerson(entry, restore); else renderFilm(entry, restore) }
+function openDetail(it, opts){
+  opts = opts || {};
+  const top = mstack[mstack.length-1];
+  pushLayer({kind:'film', it:it, opts:opts}, !!(opts.rand && detailOpen() && top && top.opts && top.opts.rand));
+}
+function openPerson(id){ pushLayer({kind:'person', id:+id, sort:'pop', mt:'all'}) }
+
+async function renderFilm(entry, restore){
+  const it = entry.it, opts = entry.opts || {}, tok = ++detailTok;
   if(!opts.rand) randCtx = null;
   const box = $('#detailBody'), k = keyOf(it);
   ITEMS.set(k, it);
-  let extra = {};
+  let extra = {}, pending = restore && entry.focus ? entry.focus : null;
   const draw = () => {
     const x = Object.assign({}, it, extra.kp || {});
     const s = saved.find(z => z.key===k);
@@ -1159,6 +1243,7 @@ async function openDetail(it, opts){
       x.kpRating && x.imdbRating ? `<div class="score avg"><b>${r1(avgOf(x))}</b><span>Средний</span></div>` : '',
       !x.kpRating && !x.imdbRating && x.tmdbRating ? `<div class="score"><b>${r1(x.tmdbRating)}</b><span>TMDB</span></div>` : '',
     ].join('');
+    const fact = (t, v) => v ? `<dt>${t}</dt><dd>${esc(v)}</dd>` : '';
     box.innerHTML = `<div class="bd" style="${x.backdrop?`background-image:url('${x.backdrop}')`:''}"><div class="shade"></div></div>
       <button class="btn f back" data-close="1">${ICON.back}Назад</button>
       <div class="dwrap">
@@ -1166,11 +1251,12 @@ async function openDetail(it, opts){
         <div class="dinfo">
           <div class="kicker">${x.type==='tv'?'Сериал':'Фильм'}</div>
           <h1>${esc(x.title)}</h1>
-          <div class="orig">${x.orig && x.orig!==x.title ? esc(x.orig) : ''}</div>
+          <div class="orig">${x.orig && x.orig!==x.title ? esc(x.orig) : ''}${extra.tagline ? `${x.orig && x.orig!==x.title ? ' · ' : ''}«${esc(extra.tagline)}»` : ''}</div>
           <div class="meta">${x.year?`<span>${x.year}</span>`:''}${len||seasons?`<span class="dot"></span><span>${len||seasons}</span>`:''}${g.length?`<span class="dot"></span><span>${g.join(', ')}</span>`:''}${x.age?`<span class="age">${x.age}+</span>`:''}</div>
           ${scores?`<div class="scores">${scores}</div>`:''}
           <div class="btns">
             <button class="btn main f" data-watch="${k}">${ICON.play}Смотреть на rezka</button>
+            ${extra.trailer ? `<button class="btn f" data-trailer="${extra.trailer}">${ICON.film}Трейлер</button>` : ''}
             <button class="btn f" data-save="${k}">${isSaved(it)?ICON.check+'В закладках':ICON.plus+'В закладки'}</button>
             ${s && hasNew(s) ? `<button class="btn f" data-seen="${k}">${ICON.check}Посмотрел ${ep(s.last)}</button>` : ''}
             ${opts.rand ? `<button class="btn f" data-rand="1">${ICON.dice}Другой случайный</button>` : ''}
@@ -1179,27 +1265,40 @@ async function openDetail(it, opts){
           ${epInfo}
           <div class="overview">${esc(x.overview || 'Описание пока не добавлено.')}</div>
           <dl class="facts">
-            ${countries?`<dt>Страна</dt><dd>${esc(countries)}</dd>`:''}
+            ${fact(extra.creatorsLabel || 'Создатели', extra.creators)}
+            ${fact('Режиссёр', extra.directors)}
+            ${fact('Сценарий', extra.writers)}
+            ${fact('В ролях', extra.stars)}
+            ${fact('Страна', countries)}
             ${x.date?`<dt>Премьера</dt><dd>${fmtDate(x.date)}</dd>`:''}
             ${status?`<dt>Статус</dt><dd>${status}</dd>`:''}
           </dl>
         </div>
       </div>
+      ${extra.people && extra.people.length ? `<div class="simWrap">${peopleRow(x.type==='tv' ? 'Создатели и актёры' : 'Режиссёр и актёры', extra.people)}</div>` : ''}
+      ${extra.coll && extra.coll.items.length > 1 ? `<div class="simWrap">${row(esc(extra.coll.name), extra.coll.items, {})}</div>` : ''}
       ${extra.sim && extra.sim.length ? `<div class="simWrap">${row('Похожие', extra.sim, {})}</div>` : ''}`;
   };
-  openModal('#detail');
-  draw(); box.scrollTop = 0;
-  $('#detailBody [data-watch]').focus();
-  const redraw = () => {
-    if(tok !== detailTok || !$('#detail').classList.contains('open')) return;
-    const a = document.activeElement, sel = a && a.dataset ? Object.keys(a.dataset)[0] : null;
-    draw();
-    const f = sel ? $(`#detailBody [data-${sel.replace(/[A-Z]/g, m => '-'+m.toLowerCase())}]`) : null;
-    (f || $('#detailBody [data-watch]')).focus();
+  draw();
+  if(restore && entry.scroll) box.scrollTop = entry.scroll; else box.scrollTop = 0;
+  const focusPending = () => {
+    if(!pending) return false;
+    const f = $(dsel(pending[0], pending[1])); if(!f) return false;
+    f.focus({preventScroll:true}); if(entry.scroll) box.scrollTop = entry.scroll; pending = null; return true;
   };
-  const jobs = [];
+  if(!focusPending()) $('#detailBody [data-watch]').focus({preventScroll:true});
+  const redraw = () => {
+    if(tok !== detailTok || !detailOpen()) return;
+    const a = document.activeElement, inBox = a && a.closest && a.closest('#detailBody');
+    const sel = inBox && a.dataset ? Object.keys(a.dataset)[0] : null, val = sel ? a.dataset[sel] : null, top = box.scrollTop;
+    draw(); box.scrollTop = top;
+    if(focusPending()) return;
+    const f = sel ? $(dsel(sel, val)) : null;
+    (f || $('#detailBody [data-watch]')).focus({preventScroll:true});
+  };
   const keep = ITEMS.get(k);
   const ext = async () => { try{ return (await tmdb(`${it.type}/${it.tmdb}/external_ids`)).imdb_id || null }catch(e){ return null } };
+  const jobs = [];
   if(it.src==='tmdb') jobs.push((async () => {
     // рейтинги Кинопоиска: сначала резервный по imdb-id (500/день), потом основной
     let m = null; const imdbId = await ext();
@@ -1210,35 +1309,159 @@ async function openDetail(it, opts){
     if(m){ extra.kp = {kpRating:m.kpRating, imdbRating:m.imdbRating||it.imdbRating, kpVotes:m.kpVotes, imdbVotes:m.imdbVotes, countries:m.countries, genres:m.genres, length:m.length, age:m.age, kpTitle:m.title, overview:it.overview||m.overview};
       if(keep) Object.assign(keep, {kpRating:m.kpRating, imdbRating:m.imdbRating, kpTitle:m.title}) }
   })());
-  if(it.src==='kp' && (!it.imdbRating || !it.overview)) jobs.push(altGet(`v2.2/films/${it.id}`).then(x => {
+  if(it.src==='kp' && (!it.imdbRating || !it.overview || !it.tmdb)) jobs.push(altGet(`v2.2/films/${it.id}`).then(x => {
     extra.imdbId = x.imdbId || it.imdb;
     extra.kp = {kpRating:num(x.ratingKinopoisk)||it.kpRating, imdbRating:num(x.ratingImdb)||it.imdbRating, kpVotes:x.ratingKinopoiskVoteCount||it.kpVotes, imdbVotes:x.ratingImdbVoteCount||it.imdbVotes,
       length:x.filmLength||it.length, overview:it.overview||x.description||x.shortDescription||'', backdrop:it.backdrop||x.coverUrl||'', age:it.age||String(x.ratingAgeLimits||'').replace(/\D/g,'')||null};
     if(keep) Object.assign(keep, {imdbRating:extra.kp.imdbRating});
   }).catch(()=>{}));
-  if(it.type==='tv' && it.tmdb) jobs.push(tmdb('tv/'+it.tmdb).then(d => { extra.tv = d }).catch(()=>{}));
-  await Promise.all(jobs);
+  const ratingsP = Promise.all(jobs);
+
+  // TMDB (без лимита): создатели, актёры, трейлер, франшиза, похожие
+  const tmdbP = (async () => {
+    let tid = it.src==='tmdb' ? it.id : it.tmdb;
+    if(!tid){
+      await ratingsP;
+      const im = extra.imdbId || it.imdb;
+      if(im){ try{ const f = await tmdb('find/' + im, {external_source:'imdb_id'}); const r = (it.type==='tv' ? f.tv_results : f.movie_results) || []; tid = r[0] && r[0].id }catch(e){} }
+    }
+    if(!tid || tok !== detailTok) return;
+    const tv = it.type==='tv';
+    let det = null;
+    try{ det = await tmdb(`${it.type}/${tid}`, {append_to_response: tv ? 'aggregate_credits,videos' : 'credits,videos', include_video_language:'ru,en'}) }catch(e){}
+    if(det && tok === detailTok){
+      if(tv) extra.tv = det;
+      extra.tagline = det.tagline || '';
+      const vids = ((det.videos||{}).results||[]).filter(v => v.site==='YouTube' && /Trailer|Teaser/.test(v.type));
+      const tr = vids.find(v => v.iso_639_1==='ru' && v.type==='Trailer') || vids.find(v => v.iso_639_1==='ru') || vids.find(v => v.type==='Trailer') || vids[0];
+      extra.trailer = tr ? tr.key : '';
+      const ph = x => TIMG(x.profile_path, 'w185'), people = [], seen = {};
+      const add = (x, role, crew) => { if(seen[x.id]){ if(crew && people[seen[x.id]-1].crew) people[seen[x.id]-1].role += ', ' + role; return } seen[x.id] = people.push({id:x.id, name:x.name, photo:ph(x), role:role, crew:crew}) };
+      const names = l => l.slice(0,3).map(x => x.name).join(', ');
+      if(tv){
+        const ac = det.aggregate_credits || {crew:[], cast:[]};
+        const show = (ac.crew||[]).filter(c => (c.jobs||[]).some(j => j.job==='Showrunner'));
+        const creators = det.created_by || [];
+        creators.forEach(c => add(c, show.some(x => x.id===c.id) ? 'Создатель и шоураннер' : 'Создатель', true));
+        show.forEach(c => add(c, 'Шоураннер', true));
+        const dirs = (ac.crew||[]).map(c => ({c:c, n:(c.jobs||[]).filter(j => j.job==='Director').reduce((a,j) => a + (j.episode_count||0), 0)})).filter(x => x.n).sort((a,b) => b.n-a.n).slice(0,3);
+        dirs.forEach(d => add(d.c, `Режиссёр · ${d.n} ${plural(d.n,'эпизод','эпизода','эпизодов')}`, true));
+        extra.creatorsLabel = show.length && !creators.length ? 'Шоураннер' : 'Создатели';
+        extra.creators = names(creators.length ? creators : show);
+        extra.directors = names(dirs.map(d => d.c));
+        const cast = (ac.cast||[]).slice(0,18);
+        cast.forEach(c => { const r = (c.roles||[])[0] || {}; add(c, [r.character, c.total_episode_count ? `${c.total_episode_count} эп.` : ''].filter(Boolean).join(' · '), false) });
+        extra.stars = names(cast);
+      } else {
+        const cr = det.credits || {crew:[], cast:[]};
+        const dirs = (cr.crew||[]).filter(c => c.job==='Director');
+        const wr = (cr.crew||[]).filter(c => ['Screenplay','Writer'].indexOf(c.job)>=0);
+        dirs.forEach(c => add(c, 'Режиссёр', true));
+        wr.slice(0,2).forEach(c => add(c, 'Сценарий', true));
+        const cast = (cr.cast||[]).slice(0,18);
+        cast.forEach(c => add(c, c.character || '', false));
+        extra.directors = names(dirs); extra.writers = names(wr.filter((c,i,a) => a.findIndex(z => z.id===c.id)===i)); extra.stars = names(cast);
+      }
+      extra.people = people;
+      redraw();
+    }
+    const more = [];
+    if(det && det.belongs_to_collection) more.push(tmdb('collection/' + det.belongs_to_collection.id).then(c => {
+      const items = (c.parts||[]).map(x => normT(x, 'movie')).filter(x => x.date && x.date <= today).sort((a,b) => a.date.localeCompare(b.date));
+      extra.coll = {name:'Вся франшиза', items:items};
+    }).catch(()=>{}));
+    more.push((async () => {
+      let d = await tmdb(`${it.type}/${tid}/recommendations`);
+      if(!(d.results||[]).length) d = await tmdb(`${it.type}/${tid}/similar`);
+      extra.sim = tlist(d, it.type).filter(z => z.poster).slice(0, 18);
+    })().catch(()=>{}));
+    await Promise.all(more);
+    redraw();
+  })();
+
+  await ratingsP;
   if(tok !== detailTok) return;
   // нет рейтинга IMDb — добираем из OMDb
   const have = Object.assign({}, it, extra.kp || {});
-  let imdb = extra.imdbId || it.imdb;
   if(!have.imdbRating || !have.imdbVotes){
+    let imdb = extra.imdbId || it.imdb;
     if(!imdb && it.tmdb) imdb = await ext();
     const o = imdb ? await omdb(imdb) : null;
     if(o && o.imdbRating){ extra.kp = Object.assign(extra.kp || {}, o); if(keep) keep.imdbRating = o.imdbRating }
   }
   redraw();
-  // похожие — из TMDB (без лимита)
-  try{
-    let tid = it.tmdb;
-    if(!tid && imdb){ const f = await tmdb('find/' + imdb, {external_source:'imdb_id'}); const r = (it.type==='tv' ? f.tv_results : f.movie_results) || []; tid = r[0] && r[0].id }
-    if(tid){
-      let d = await tmdb(`${it.type}/${tid}/recommendations`);
-      if(!(d.results||[]).length) d = await tmdb(`${it.type}/${tid}/similar`);
-      extra.sim = tlist(d, it.type).filter(z => z.poster).slice(0, 18);
-      if(extra.sim.length) redraw();
-    }
-  }catch(e){}
+  await tmdbP;
+}
+
+/* --- страница человека: фильмография с вкладками и сортировкой --- */
+const PTABS = [['cast','Актёр'],['dir','Режиссёр'],['create','Создатель и шоураннер'],['write','Сценарист']];
+const PSORTS = [['pop','Популярные'],['new','Новые'],['best','Лучшие'],['old','Старые']];
+async function renderPerson(entry, restore){
+  const tok = ++detailTok, box = $('#detailBody');
+  if(!entry.person){
+    randCtx = null;
+    box.innerHTML = `<button class="btn f back" data-close="1">${ICON.back}Назад</button><div class="phead"><div class="pphoto"></div><div class="pinfo"><div class="kicker">Загрузка…</div></div></div>${skeleton(7)}`;
+    box.scrollTop = 0; $('#detailBody .back').focus();
+    let p, cr;
+    try{ const r = await Promise.all([tmdb(`person/${entry.id}`), tmdb(`person/${entry.id}/combined_credits`)]); p = r[0]; cr = r[1] }
+    catch(e){ if(tok===detailTok) box.querySelector('.kicker').textContent = 'Не удалось загрузить'; return }
+    if(tok !== detailTok) return;
+    if(!p.biography){ try{ p.biography = (await tmdb(`person/${entry.id}`, {language:'en-US'})).biography }catch(e){} }
+    if(tok !== detailTok) return;
+    const NOISE = [10767, 10763, 10764];
+    const ok = x => (x.media_type==='movie' || x.media_type==='tv') && !(x.genre_ids||[]).some(g => NOISE.indexOf(g)>=0);
+    const self = x => /^(self|himself|herself|narrator|voice|себя|сам|сама|камео)\b/i.test(String(x.character||'').trim()) || /\((uncredited|в титрах не указан)/i.test(x.character||'');
+    const dedupe = l => { const m = {}; return l.filter(x => { const k = x.media_type + x.id; if(m[k]) return false; m[k] = 1; return true }) };
+    entry.groups = {
+      cast: dedupe((cr.cast||[]).filter(x => ok(x) && !self(x) && (x.genre_ids||[]).indexOf(99) < 0)),
+      dir: dedupe((cr.crew||[]).filter(x => ok(x) && x.job==='Director')),
+      create: dedupe((cr.crew||[]).filter(x => ok(x) && ['Creator','Showrunner'].indexOf(x.job) >= 0)),
+      write: dedupe((cr.crew||[]).filter(x => ok(x) && x.department==='Writing' && x.job!=='Creator')),
+    };
+    const has = t => entry.groups[t].length > 0, kd = p.known_for_department;
+    entry.tab = kd==='Directing' && has('dir') ? 'dir' : kd==='Writing' ? (has('create') ? 'create' : has('write') ? 'write' : 'cast')
+      : kd==='Production' && has('create') ? 'create' : has('cast') ? 'cast' : (PTABS.map(t => t[0]).find(has) || 'cast');
+    entry.person = p;
+  }
+  drawPerson(entry, restore);
+}
+function personItems(entry){
+  let list = (entry.groups[entry.tab] || []).map(x => { const n = normT(x, x.media_type); n.role = x.character || ({Director:'режиссёр', Creator:'создатель', Showrunner:'шоураннер', Screenplay:'сценарий', Writer:'сценарий'}[x.job] || x.job || ''); return n })
+    .filter(n => n.date && n.date <= today);
+  if(entry.mt !== 'all') list = list.filter(n => n.type===entry.mt);
+  const S = {pop:(a,b) => b.tmdbVotes - a.tmdbVotes, new:(a,b) => b.date.localeCompare(a.date), old:(a,b) => a.date.localeCompare(b.date),
+    best:(a,b) => ((b.tmdbVotes >= 150) - (a.tmdbVotes >= 150)) || (b.tmdbRating - a.tmdbRating)};
+  return list.sort(S[entry.sort]);
+}
+function drawPerson(entry, restore){
+  const p = entry.person, box = $('#detailBody'), female = p.gender===1;
+  const dept = {Acting:female?'Актриса':'Актёр', Directing:'Режиссёр', Writing:'Сценарист', Production:'Продюсер', Creator:'Создатель'}[p.known_for_department] || '';
+  const age = (b, d) => { if(!b) return ''; const e = d ? new Date(d) : new Date(), s = new Date(b); let a = e.getFullYear() - s.getFullYear(); if(e < new Date(e.getFullYear(), s.getMonth(), s.getDate())) a--; return a };
+  const born = p.birthday ? `${female?'Родилась':'Родился'} ${fmtDate(p.birthday)}${p.deathday ? '' : ` · ${age(p.birthday)} ${plural(age(p.birthday),'год','года','лет')}`}${p.place_of_birth ? ' · ' + p.place_of_birth : ''}` : '';
+  const died = p.deathday ? `${female?'Умерла':'Умер'} ${fmtDate(p.deathday)} в ${age(p.birthday, p.deathday)} ${plural(age(p.birthday, p.deathday),'год','года','лет')}` : '';
+  const tabs = PTABS.filter(t => entry.groups[t[0]].length);
+  const items = personItems(entry);
+  const latin = (p.also_known_as||[]).find(n => /^[A-Za-z .'-]+$/.test(n));
+  box.innerHTML = `<button class="btn f back" data-close="1">${ICON.back}Назад</button>
+    <div class="phead">
+      <div class="pphoto" style="${p.profile_path ? `background-image:url('${TIMG(p.profile_path,'h632')}')` : ''}">${p.profile_path ? '' : esc(initials(p.name))}</div>
+      <div class="pinfo">
+        <div class="kicker">${dept}</div>
+        <h1>${esc(p.name)}</h1>
+        ${latin && latin !== p.name ? `<div class="orig">${esc(latin)}</div>` : ''}
+        <div class="meta">${born ? `<span>${esc(born)}</span>` : ''}${died ? `<span class="dot"></span><span>${esc(died)}</span>` : ''}</div>
+        ${p.biography ? `<div class="overview">${esc(p.biography)}</div>` : ''}
+      </div>
+    </div>
+    <div class="pfilters">
+      ${tabs.length > 1 ? `<div class="seg">${tabs.map(t => `<button class="chip f ${entry.tab===t[0]?'on':''}" data-ptab="${t[0]}">${t[1]} · ${entry.groups[t[0]].length}</button>`).join('')}</div>` : ''}
+      <div class="seg">${[['all','Всё'],['movie','Фильмы'],['tv','Сериалы']].map(o => `<button class="chip f ${entry.mt===o[0]?'on':''}" data-pmt="${o[0]}">${o[1]}</button>`).join('')}</div>
+      <div class="seg">${PSORTS.map(o => `<button class="chip f ${entry.sort===o[0]?'on':''}" data-psort="${o[0]}">${o[1]}</button>`).join('')}</div>
+    </div>
+    ${items.length ? `<div class="grid pgrid">${items.map(i => card(i, {role:true})).join('')}</div>` : `<div class="note" style="margin-left:calc(96*var(--u))">Здесь пусто — попробуйте другую вкладку.</div>`}`;
+  const f = restore && entry.focus ? $(dsel(entry.focus[0], entry.focus[1])) : null;
+  if(f){ f.focus({preventScroll:true}); box.scrollTop = entry.scroll || 0 }
+  else { box.scrollTop = 0; ($('#detailBody .pfilters .chip.on') || $('#detailBody .back')).focus({preventScroll:true}) }
 }
 
 /* ====== случайный фильм ====== */
@@ -1291,6 +1514,7 @@ function openPicker(html, handler){
 }
 function hideModals(){
   const wasF = $('#fdrawer').classList.contains('open');
+  if(detailOpen()){ mstack = []; detailTok++ }
   $$('.modal.open').forEach(m => m.classList.remove('open'));
   if(wasF){ if(lastFocus && document.contains(lastFocus)) lastFocus.focus({preventScroll:true}); commitFilters(); return }
   if(lastFocus && document.contains(lastFocus)) lastFocus.focus({preventScroll:true});
@@ -1299,11 +1523,13 @@ function hideModals(){
 let ignorePop = false;
 function closeModals(silent){
   if(!anyOpen()) return;
-  if(history.state && history.state.modal){ ignorePop = !!silent; history.back(); hideModals() }
-  else hideModals();
+  const n = detailOpen() ? Math.max(1, mstack.length) : 1;
+  if(history.state && history.state.modal){ ignorePop = true; history.go(-n) }
+  hideModals();
 }
 window.addEventListener('popstate', e => {
   if(ignorePop){ ignorePop = false; return }
+  if(detailOpen() && mstack.length > 1){ mstack.pop(); renderLayer(mstack[mstack.length-1], true); return }
   if(anyOpen()){ hideModals(); return }
   const v = (e.state || {}).view || 'home';
   if(v !== view){ render(v); setTimeout(() => { const t = $(`.nav[data-view="${v}"]`); if(t) t.focus() }, 30) }
@@ -1341,10 +1567,16 @@ $('#setBtn').onclick = () => {
 const findItem = k => ITEMS.get(k) || saved.find(s => s.key===k);
 const watchTitle = it => it.kpTitle || it.title;
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-view],[data-item],[data-watch],[data-watch-noyear],[data-save],[data-seen],[data-fopen],[data-random],[data-rand],[data-mood],[data-genre],[data-unset],[data-reset],[data-more],[data-stab],[data-ssort],[data-close],[data-preset],[data-goto]');
+  const t = e.target.closest('[data-view],[data-item],[data-watch],[data-watch-noyear],[data-save],[data-seen],[data-person],[data-ptab],[data-psort],[data-pmt],[data-trailer],[data-fopen],[data-random],[data-rand],[data-mood],[data-genre],[data-unset],[data-reset],[data-more],[data-stab],[data-ssort],[data-close],[data-preset],[data-goto]');
   if(!t) return;
   const d = t.dataset;
-  if(d.close){ closeModals(); return }
+  if(d.close){ if(detailOpen() && mstack.length > 1) history.back(); else closeModals(); return }
+  if(d.person){ openPerson(d.person); return }
+  if(d.ptab || d.psort || d.pmt){ const e2 = mstack[mstack.length-1]; if(!e2 || e2.kind!=='person') return;
+    const key = d.ptab ? 'ptab' : d.psort ? 'psort' : 'pmt', val = d[key];
+    if(d.ptab) e2.tab = val; if(d.psort) e2.sort = val; if(d.pmt) e2.mt = val;
+    drawPerson(e2); const f = $(dsel(key, val)); if(f) f.focus({preventScroll:true}); return }
+  if(d.trailer){ let w = null; const u = 'https://www.youtube.com/watch?v=' + encodeURIComponent(d.trailer); try{ w = window.open(u, '_blank') }catch(e){} if(!w) location.href = u; return }
   if(d.view){ document.body.classList.remove('navOpen'); go(d.view); return }
   if(d.preset){ const st = catState[view]; Object.assign(st, freshState(), {src:st.src}, JSON.parse(d.preset)); render(view); return }
   if(d.goto){ if(!catState[d.goto]) catState[d.goto] = freshState(); Object.assign(catState[d.goto], freshState(), {list:d.presetList, sort:'rating'}); go(d.goto); return }
