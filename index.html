@@ -433,16 +433,95 @@ main{position:relative;z-index:2;padding:0 0 calc(140*var(--u))}
 .toast{position:fixed;bottom:calc(60*var(--u));left:50%;transform:translateX(-50%);background:var(--text);color:#0b0b0d;font-weight:700;padding:calc(18*var(--u)) calc(36*var(--u));border-radius:999px;opacity:0;transition:opacity .3s;z-index:90;pointer-events:none}
 .toast.show{opacity:1}
 
+/* ================= стиль Apple TV ================= */
+:root{--bg:#000;--s1:#141416;--s2:#1d1d20;--s3:#2c2c30;--line:rgba(255,255,255,.07);--glass:rgba(30,30,34,.72)}
+html,body{background:#000;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Onest,system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:-.011em}
+html{overflow-x:hidden}
+/* меню — стеклянная панель */
+body.navOpen .side{background:rgba(22,22,25,.86);border-radius:0 calc(32*var(--u)) calc(32*var(--u)) 0;box-shadow:calc(24*var(--u)) 0 calc(80*var(--u)) rgba(0,0,0,.6)}
+body:not(.lite).navOpen .side{background:rgba(28,28,32,.62);-webkit-backdrop-filter:blur(40px) saturate(1.8);backdrop-filter:blur(40px) saturate(1.8)}
+.nav{border-radius:calc(16*var(--u));font-weight:600}
+.nav:focus,.logoBtn:focus{background:rgba(255,255,255,.94);color:#000}
+.nav.on{color:#fff}
+/* билборд */
+.hero .shade{background:linear-gradient(90deg,rgba(0,0,0,.88) 0%,rgba(0,0,0,.55) 34%,rgba(0,0,0,0) 66%),linear-gradient(0deg,#000 2%,rgba(0,0,0,0) 44%),linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0) 22%)}
+.heroInfo h1{font-weight:800;letter-spacing:-.035em;text-shadow:0 calc(6*var(--u)) calc(40*var(--u)) rgba(0,0,0,.45)}
+.kicker{letter-spacing:.14em;font-weight:700}
+.overview{color:rgba(235,235,245,.72)}
+/* кнопки-таблетки */
+.btn{border-radius:999px;background:rgba(255,255,255,.14);font-weight:600;padding:calc(19*var(--u)) calc(38*var(--u))}
+.btn.main{background:#fff;color:#000}
+.btn:focus{background:#fff;color:#000;transform:scale(1.08);box-shadow:0 calc(18*var(--u)) calc(44*var(--u)) rgba(0,0,0,.55)}
+.btn.main:focus{background:var(--gold2)}
+.btn.round{padding:calc(19*var(--u))}
+/* ряды */
+.rowTitle{font-weight:700;font-size:calc(30*var(--u));letter-spacing:-.02em;color:#fff}
+.rowTitle small{color:rgba(235,235,245,.5)}
+/* карточки: «поднимаются» при выборе, без жёсткой рамки */
+.card .p,.lcard .p,.tcard .p{border-radius:calc(18*var(--u));box-shadow:0 calc(10*var(--u)) calc(26*var(--u)) rgba(0,0,0,.55)}
+.card:focus,.lcard:focus{transform:scale(1.1) translateY(calc(-6*var(--u)))}
+.tcard:focus{transform:scale(1.07) translateY(calc(-6*var(--u)))}
+.card:focus .p,.lcard:focus .p,.tcard:focus .p{box-shadow:0 calc(34*var(--u)) calc(70*var(--u)) rgba(0,0,0,.9),0 0 0 calc(2*var(--u)) rgba(255,255,255,.55)}
+.card .t{color:rgba(235,235,245,.85);font-weight:600}
+.card .y,.lcard .info{color:rgba(235,235,245,.45)}
+.pill{background:rgba(0,0,0,.62);border-radius:999px}
+.mood{border-radius:calc(22*var(--u));border:0}
+.mood:focus{transform:scale(1.07) translateY(calc(-4*var(--u)));box-shadow:0 calc(34*var(--u)) calc(70*var(--u)) rgba(0,0,0,.85),0 0 0 calc(2*var(--u)) rgba(255,255,255,.55)}
+.more-card{border-radius:calc(18*var(--u));border:0;background:var(--s2)}
+/* таблетки фильтров и жанров */
+.chip,.gpill,.fbtn{background:rgba(255,255,255,.1);border:0;color:rgba(235,235,245,.85);box-shadow:none}
+.chip.on,.gpill.on{background:rgba(217,178,111,.2);color:var(--gold2);box-shadow:none}
+.chip.f:focus,.gpill:focus,.fbtn.f:focus,.achip:focus{background:#fff;color:#000;transform:scale(1.07)}
+.fopen{background:#fff;color:#000}
+.fopen.ghost{background:rgba(255,255,255,.14);color:#fff}
+.fopen:focus{background:var(--gold2);color:#000}
+/* страницы */
+.pageHead h2{font-weight:800;letter-spacing:-.035em}
+.searchField{background:rgba(118,118,128,.24);border:0;border-radius:calc(18*var(--u))}
+.searchField:focus-within{box-shadow:0 0 0 calc(3*var(--u)) rgba(255,255,255,.85)}
+.sugs{background:rgba(28,28,31,.97);border:0;border-radius:calc(20*var(--u));box-shadow:0 calc(30*var(--u)) calc(70*var(--u)) rgba(0,0,0,.6)}
+.note,.tseed,.calIt,.citem{border-color:transparent}
+.note{background:var(--s1);border-radius:calc(22*var(--u))}
+/* карточка фильма */
+.detail{background:#000}
+.detail .bd .shade{background:linear-gradient(90deg,#000 20%,rgba(0,0,0,.82) 48%,rgba(0,0,0,.25)),linear-gradient(0deg,#000,rgba(0,0,0,0) 50%)}
+.dposter{border-radius:calc(22*var(--u))}
+.dinfo h1{font-weight:800}
+.score{border:0;border-radius:calc(18*var(--u));background:rgba(255,255,255,.08)}
+.score.avg{background:rgba(217,178,111,.16)}
+.eppanel{background:rgba(255,255,255,.06);border:0;border-radius:calc(22*var(--u))}
+.back{background:rgba(255,255,255,.14)}
+/* шторка, окна, уведомления */
+.drawer{background:#0d0d0f;border-left:0}
+.picker{background:#141416;border:0}
+.toast{background:rgba(44,44,48,.94);color:#fff;font-weight:600;box-shadow:0 calc(16*var(--u)) calc(40*var(--u)) rgba(0,0,0,.5);border-radius:999px}
+body:not(.lite) .toast{background:rgba(44,44,48,.78);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)}
+/* настройки — отдельная страница */
+.setWrap{padding:calc(6*var(--u)) calc(60*var(--u)) 0 var(--side);max-width:calc(calc(1240*var(--u)) + var(--side))}
+.sgroup{margin-top:calc(34*var(--u))}
+.sgroup > h3{font-size:calc(19*var(--u));color:rgba(235,235,245,.5);font-weight:600;margin:0 0 calc(12*var(--u)) calc(8*var(--u));text-transform:uppercase;letter-spacing:.06em}
+.sbox{background:var(--s1);border-radius:calc(24*var(--u));padding:calc(26*var(--u)) calc(30*var(--u)) calc(14*var(--u))}
+.sbox p{color:rgba(235,235,245,.6);line-height:1.5;margin-bottom:calc(16*var(--u));font-size:calc(21*var(--u))}
+.sbox .opts{margin-bottom:calc(12*var(--u))}
+.sbox .opts .chip{margin:0 calc(10*var(--u)) calc(10*var(--u)) 0}
+.sbox .btns{margin-top:calc(4*var(--u))}
+.sbox .searchField{margin-bottom:calc(14*var(--u))}
+.sbox .searchField input{font-size:calc(26*var(--u));padding:calc(18*var(--u)) 0}
+.sbox .fine{font-size:calc(17*var(--u));color:rgba(235,235,245,.38)}
+.mtabs{display:none}
+
 /* ---------- телефон ---------- */
 @media (max-width: 760px){
-  :root{--u:calc(100vw / 620);--side:16px;--rail:0px;--safe:calc(env(safe-area-inset-top) + 78px)}
+  :root{--u:calc(100vw / 620);--side:16px;--rail:0px;--safe:calc(env(safe-area-inset-top) + 20px)}
+  body.vcat{--safe:calc(env(safe-area-inset-top) + 72px)}
+  html,body{overflow-x:hidden;max-width:100%}
   body.navPinned{--side:16px}
   html,body{font-size:15px}
   main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   .clock{display:none}
   .touch .f:focus{transform:none}
   /* нижняя панель вместо бокового меню */
-  .side,body.desk .side,body.navOpen .side,body.navPinned .side{top:auto;bottom:0;left:0;right:0;width:auto;height:calc(58px + env(safe-area-inset-bottom));padding:0 2px env(safe-area-inset-bottom);display:flex;justify-content:space-around;align-items:stretch;background:rgba(10,11,15,.94);border-top:1px solid rgba(255,255,255,.08);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+  .side,body.desk .side,body.navOpen .side,body.navPinned .side{top:auto;bottom:0;left:0;right:0;width:auto;height:calc(58px + env(safe-area-inset-bottom));padding:0 2px env(safe-area-inset-bottom);display:flex;justify-content:space-around;align-items:stretch;background:rgba(14,14,16,.98);border-top:1px solid rgba(255,255,255,.06);border-radius:0}
   .side .logoBtn,.side .sp,.side .nav[data-view=movie],.side .nav[data-view=tv],.side .nav[data-view=anime],.side .nav[data-view=cartoon]{display:none}
   .nav{flex:1;flex-direction:column;justify-content:center;height:auto;width:auto;margin:0;padding:6px 0 2px;border-radius:0;font-size:10.5px;overflow:visible;color:#8c919c}
   .nav svg{font-size:23px}
@@ -452,10 +531,11 @@ main{position:relative;z-index:2;padding:0 0 calc(140*var(--u))}
   .nav.on::before{display:none}
   .nav:focus{background:none;color:inherit}
   /* разделы сверху */
-  .mtabs{display:flex;position:fixed;top:0;left:0;right:0;z-index:30;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) 12px 16px;background:linear-gradient(180deg,rgba(7,8,11,.96) 55%,rgba(7,8,11,0));overflow-x:auto;scrollbar-width:none}
+  .mtabs{display:none}
+  body.vcat .mtabs{display:flex;position:absolute;top:0;left:0;right:0;z-index:30;align-items:center;padding:calc(env(safe-area-inset-top) + 12px) 12px 12px;background:linear-gradient(180deg,rgba(0,0,0,.7),rgba(0,0,0,0));overflow-x:auto;scrollbar-width:none}
   .mtabs::-webkit-scrollbar{display:none}
   .mtabs b{color:var(--gold);font-weight:900;font-size:24px;margin:0 12px 0 4px;flex:none;letter-spacing:-.04em}
-  .mtabs button{flex:none;padding:7px 14px;margin-right:8px;border-radius:999px;border:1px solid rgba(255,255,255,.2);font-size:14px;font-weight:600;color:#d2d5db;background:rgba(7,8,11,.4)}
+  .mtabs button{flex:none;padding:7px 14px;margin-right:8px;border-radius:999px;border:0;font-size:14px;font-weight:600;color:#fff;background:rgba(255,255,255,.16)}
   .mtabs button.on{background:var(--text);color:#0b0b0d;border-color:transparent}
   /* билборд */
   .hero{height:112vw}
@@ -563,7 +643,21 @@ main{position:relative;z-index:2;padding:0 0 calc(140*var(--u))}
   .pickHead h3{font-size:22px}
   .picker h4{font-size:11px}
   .syncCode{font-size:26px}
-  .toast{bottom:calc(76px + env(safe-area-inset-bottom));font-size:14px;padding:11px 20px;max-width:90vw;text-align:center}
+  .toast,body:not(.lite) .toast{bottom:auto;top:calc(env(safe-area-inset-top) + 8px);font-size:13px;padding:8px 16px;max-width:86vw;text-align:center;background:rgba(44,44,48,.96);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  /* без тяжёлых теней — меньше лагов при прокрутке */
+  .touch .card .p,.touch .lcard .p,.touch .tcard .p,.touch .mood,.touch .pcard .pp,.touch .dposter{box-shadow:none}
+  .touch .card:focus,.touch .lcard:focus,.touch .tcard:focus,.touch .mood:focus{transform:none}
+  .seg,.filters,.hfilters .seg{flex-wrap:wrap}
+  .filters .seg > *,.seg > *{margin-bottom:6px}
+  .setWrap{padding:0 16px 20px}
+  .sgroup{margin-top:22px}
+  .sgroup > h3{font-size:12px;margin:0 0 8px 6px}
+  .sbox{padding:16px 16px 8px;border-radius:16px}
+  .sbox p{font-size:14px}
+  .sbox .searchField input{font-size:17px;padding:12px 0}
+  .sbox .fine{font-size:11.5px}
+  .sbox .opts .chip{margin:0 6px 8px 0}
+  .syncCode{font-size:26px}
 }
 
 </style>
@@ -584,7 +678,7 @@ main{position:relative;z-index:2;padding:0 0 calc(140*var(--u))}
   <button class="nav f" data-view="hist" data-short="История"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4v4.5h4.5M12 7.5V12l3 2"/></svg><span>История</span></button>
   <button class="nav f" data-view="saved" data-short="Закладки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4h12v17l-6-4-6 4z"/></svg><span>Закладки</span></button>
   <div class="sp"></div>
-  <button class="nav f" id="setBtn" data-short="Ещё"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Настройки</span></button>
+  <button class="nav f" id="setBtn" data-view="settings" data-short="Ещё"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Настройки</span></button>
 </aside>
 <div class="clock" id="clock"></div>
 <nav class="mtabs" id="mtabs"><b>К</b><button data-view="movie">Фильмы</button><button data-view="tv">Сериалы</button><button data-view="anime">Аниме</button><button data-view="cartoon">Мультфильмы</button></nav>
@@ -1094,6 +1188,7 @@ function render(v, keepFocus){
   const prev = keepFocus && document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.item : null;
   view = v;
   $$('.nav, .mtabs button').forEach(t => t.classList.toggle('on', t.dataset.view===v));
+  document.body.classList.toggle('vcat', v==='home' || isCatalog(v));
   $('#hero').style.display = v==='home' ? '' : 'none';
   if(!keepFocus) window.scrollTo(0,0);
   views[isCatalog(v) ? 'catalog' : v](v, prev);
@@ -1800,10 +1895,10 @@ async function renderFilm(entry, restore){
             <button class="btn f" data-save="${k}">${isSaved(it)?ICON.check+'В закладках':ICON.plus+'В закладки'}</button>
             ${s && hasNew(s) ? `<button class="btn f" data-seen="${k}">${ICON.check}Посмотрел ${ep(s.last)}</button>` : ''}
             ${(() => { const h = histOf(it), my = h && h.my ? ' · ★' + h.my : '';
-              if(x.type==='tv') return `<button class="btn f" data-epopen="1">${ICON.eye}${h && h.st==='done' ? 'Досмотрен' + my : h && h.ep ? 'Остановился: ' + h.ep.s + '×' + h.ep.e + my : h ? 'Смотрю — отметить' : 'Отметить серию'}</button>`;
+              const no = `<button class="btn f" data-unwatch="1">${ICON.x}Не смотрел</button>`;
+              if(x.type==='tv') return `<button class="btn f" data-epopen="1">${ICON.eye}${h && h.st==='done' ? 'Досмотрен' + my : h && h.ep ? 'Остановился: ' + h.ep.s + '×' + h.ep.e + my : 'Отметить серию'}</button>${h && h.st==='watching' && !h.ep ? no : ''}`;
               if(h && h.st==='done') return `<button class="btn f" data-rateopen="1">${ICON.check}Просмотрено${my}</button>`;
-              if(h) return `<button class="btn f" data-rateopen="1">${ICON.eye}Смотрю — отметить</button>`;
-              return `<button class="btn f" data-done="${k}">${ICON.eye}Посмотрел</button>` })()}
+              return `<button class="btn f" data-done="${k}">${ICON.eye}Посмотрел</button>${h ? no : ''}` })()}
             <button class="btn f" data-hide="${k}">${isHidden(it) ? ICON.check + 'Скрыто · вернуть' : ICON.hide + 'Не интересно'}</button>
             ${opts.rand ? `<button class="btn f" data-rand="1">${ICON.dice}Другой случайный</button>` : ''}
             ${x.year ? `<button class="btn f" data-watch-noyear="${k}">Искать без года</button>` : ''}
@@ -2109,49 +2204,46 @@ window.addEventListener('popstate', e => {
 $$('.modal').forEach(m => m.addEventListener('click', e => { if(e.target === m) closeModals() }));
 $('#pickerBody').addEventListener('click', e => { if(pickHandler) pickHandler(e.target) });
 
-/* ====== настройки ====== */
-$('#setBtn').onclick = () => {
-  openPicker(`<div class="pickHead"><div><h3>Настройки</h3></div><div class="pickBtns"><button class="btn f" data-close="1">${ICON.back}Назад</button></div></div>
-    <h4>Рейтинг на карточках</h4>${chips(SRCS, x => RSRC===x, 'gsrc')}
-    <h4>Часы</h4>${chips([[5,'Казахстан, UTC+5'],[3,'Москва, UTC+3'],[6,'UTC+6'],['auto','Как на устройстве']], x => TZ===x, 'tz')}
-    <h4>Синхронизация между устройствами</h4>
-    ${syncId ? `<p>Закладки, история, оценки и скрытое общие на всех устройствах с этим кодом. Введите его на телефоне: Настройки → «Ввести код».</p><div class="syncCode">${esc(store.get('syncCode',''))}</div>
-      <div class="btns"><button class="btn f" id="syNow">Обновить сейчас</button><button class="btn f" id="syOff">Отключить на этом устройстве</button></div>` :
+/* ====== настройки — отдельная страница ====== */
+views.settings = (v, prev) => {
+  const grp = (title, body) => `<div class="sgroup"><h3>${title}</h3><div class="sbox">${body}</div></div>`;
+  $('#view').innerHTML = `<div class="page"><div class="pageHead"><h2>Настройки</h2></div><div class="setWrap" id="setWrap">
+    ${grp('Синхронизация между устройствами', syncId ?
+      `<p>Закладки, история, оценки и скрытое общие на всех устройствах с этим кодом. На другом устройстве: Настройки → введите код.</p><div class="syncCode">${esc(store.get('syncCode',''))}</div>
+       <div class="btns"><button class="btn f" id="syNow">Обновить сейчас</button><button class="btn f" id="syOff">Отключить на этом устройстве</button></div>` :
       `<p>Создайте код здесь и введите его на другом устройстве — закладки и история станут общими. Аккаунт не нужен.</p>
-      <div class="btns"><button class="btn main f" id="syNew">Создать код</button></div>
-      <form class="searchField" id="syForm"><input class="f" id="syIn" inputmode="numeric" placeholder="Или введите код с другого устройства" autocomplete="off"></form>`}
-    <h4>Вид</h4><p>«Телевизор» — с отступом сверху под системную панель LG. «Авто» выбирает сам.</p>${chips([['auto','Авто'],['tv','Телевизор'],['desk','Компьютер']], x => LAYOUT===x, 'layout')}
-    <h4>Облегчённый режим</h4><p>Без плавных анимаций и теней — на телевизоре заметно шустрее. «Авто» включает его на телевизоре.</p>${chips([['auto','Авто'],['on','Включён'],['off','Выключен']], x => LITE===x, 'lite')}
-    <h4>Адрес rezka</h4><p>Если зеркало сменится — впишите новое.</p>
-    <form class="searchField" id="rzForm"><input class="f" id="rzIn" value="${esc(REZKA)}" autocomplete="off"></form>
-    <div class="btns"><button class="btn main f" id="rzSave">Сохранить адрес</button><button class="btn f" id="exp">Копия закладок</button><button class="btn f" id="imp">Восстановить из копии</button><button class="btn f" id="clr">Обновить данные</button></div>
-    <p id="expOut" style="word-break:break-all;font-size:calc(15*var(--u));margin-top:calc(20*var(--u))"></p>
-    <p class="fine">Источники: Кинопоиск (poiskkino.dev, резерв — kinopoiskapiunofficial.tech), OMDb для IMDb, TMDB. Сейчас каталог работает через ${kpSource==='alt'?'резервный':'основной'} Кинопоиск. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>`, el => {
-      const ly = el.closest('[data-layout]');
-      if(ly){ LAYOUT = ly.dataset.layout; store.set('layout', LAYOUT); applyLayout(); $$('#pickerBody [data-layout]').forEach(x => x.classList.toggle('on', x===ly)); return }
-      const lt = el.closest('[data-lite]');
-      if(lt){ LITE = lt.dataset.lite; store.set('lite', LITE); applyLite(); $$('#pickerBody [data-lite]').forEach(x => x.classList.toggle('on', x===lt)); toast('Облегчённый режим: ' + lt.textContent); return }
-      const z = el.closest('[data-tz]');
-      if(z){ TZ = z.dataset.tz==='auto' ? 'auto' : +z.dataset.tz; store.set('tz', TZ); tick();
-        $$('#pickerBody [data-tz]').forEach(x => x.classList.toggle('on', x===z)); return }
-      const b = el.closest('[data-gsrc]'); if(!b) return;
-      RSRC = b.dataset.gsrc; store.set('rsrc', RSRC);
-      Object.keys(catState).forEach(k => { catState[k].src = RSRC; resetCat(k) });
-      $$('#pickerBody [data-gsrc]').forEach(x => x.classList.toggle('on', x.dataset.gsrc===RSRC));
-      toast('Рейтинг: ' + SRC_NAME[RSRC]);
-    });
-  const syDone = () => { closeModals(); $('#setBtn').click() };
+       <div class="btns"><button class="btn main f" id="syNew">Создать код</button></div>
+       <form class="searchField" id="syForm"><input class="f" id="syIn" inputmode="numeric" placeholder="Или введите код с другого устройства" autocomplete="off"></form>`)}
+    ${grp('Рейтинг на карточках', chips(SRCS, x => RSRC===x, 'gsrc'))}
+    ${grp('Вид', `<p>«Телевизор» — с отступом сверху под системную панель LG. «Авто» выбирает сам.</p>${chips([['auto','Авто'],['tv','Телевизор'],['desk','Компьютер']], x => LAYOUT===x, 'layout')}`)}
+    ${grp('Облегчённый режим', `<p>Без анимаций и теней — на телевизоре заметно шустрее. «Авто» включает его на телевизоре.</p>${chips([['auto','Авто'],['on','Включён'],['off','Выключен']], x => LITE===x, 'lite')}`)}
+    ${grp('Часы', chips([[5,'Казахстан, UTC+5'],[3,'Москва, UTC+3'],[6,'UTC+6'],['auto','Как на устройстве']], x => TZ===x, 'tz'))}
+    ${grp('Адрес rezka', `<p>Если зеркало сменится — впишите новое.</p><form class="searchField" id="rzForm"><input class="f" id="rzIn" value="${esc(REZKA)}" autocomplete="off"></form><div class="btns"><button class="btn main f" id="rzSave">Сохранить адрес</button></div>`)}
+    ${grp('Данные', `<div class="btns"><button class="btn f" id="exp">Копия закладок</button><button class="btn f" id="imp">Восстановить из копии</button><button class="btn f" id="clr">Обновить данные</button></div>
+      <p id="expOut" style="word-break:break-all;font-size:12px"></p>
+      <p class="fine">Источники: Кинопоиск (poiskkino.dev, резерв — kinopoiskapiunofficial.tech), OMDb для IMDb, TMDB. Сейчас каталог работает через ${kpSource==='alt'?'резервный':'основной'} Кинопоиск. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>`)}
+  </div></div>`;
+  const pick = (attr, el) => $$(`#setWrap [data-${attr}]`).forEach(x => x.classList.toggle('on', x===el));
+  $('#setWrap').addEventListener('click', e => {
+    const el = e.target;
+    const ly = el.closest('[data-layout]'); if(ly){ LAYOUT = ly.dataset.layout; store.set('layout', LAYOUT); applyLayout(); pick('layout', ly); return }
+    const lt = el.closest('[data-lite]'); if(lt){ LITE = lt.dataset.lite; store.set('lite', LITE); applyLite(); pick('lite', lt); return }
+    const z = el.closest('[data-tz]'); if(z){ TZ = z.dataset.tz==='auto' ? 'auto' : +z.dataset.tz; store.set('tz', TZ); tick(); pick('tz', z); return }
+    const b = el.closest('[data-gsrc]'); if(b){ RSRC = b.dataset.gsrc; store.set('rsrc', RSRC); Object.keys(catState).forEach(k => { catState[k].src = RSRC; resetCat(k) }); pick('gsrc', b); return }
+  });
+  const again = () => render('settings');
   if($('#syNew')) $('#syNew').onclick = async () => { let c = ''; const r = new Uint32Array(3); crypto.getRandomValues(r); r.forEach(x => c += ('0000' + (x % 10000)).slice(-4) + ' ');
-    if(await syncJoin(c.trim())){ toast('Код создан'); syDone() } };
+    if(await syncJoin(c.trim())){ toast('Код создан'); again() } };
   if($('#syForm')) $('#syForm').onsubmit = async e => { e.preventDefault(); const c = $('#syIn').value.replace(/\D/g,''); if(c.length !== 12){ toast('В коде 12 цифр'); return }
-    if(await syncJoin(c.replace(/(\d{4})(?=\d)/g, '$1 '))){ toast('Подключено — данные объединены'); syDone() } };
+    $('#syIn').blur(); if(await syncJoin(c.replace(/(\d{4})(?=\d)/g, '$1 '))){ toast('Подключено'); again() } };
   if($('#syNow')) $('#syNow').onclick = async () => { await syncPull(); await syncPush(); toast('Синхронизировано') };
-  if($('#syOff')) $('#syOff').onclick = () => { syncId = ''; store.set('syncId', ''); store.set('syncCode', ''); toast('Синхронизация отключена'); syDone() };
-  const saveR = e => { if(e) e.preventDefault(); let d = $('#rzIn').value.trim(); if(!/^https?:\/\//.test(d)) d='https://'+d; REZKA = d.replace(/\/$/,''); store.set('rezka', REZKA); toast('Сохранено') };
+  if($('#syOff')) $('#syOff').onclick = () => { syncId = ''; store.set('syncId', ''); store.set('syncCode', ''); toast('Синхронизация отключена'); again() };
+  const saveR = e => { if(e) e.preventDefault(); $('#rzIn').blur(); let d = $('#rzIn').value.trim(); if(!/^https?:\/\//.test(d)) d='https://'+d; REZKA = d.replace(/\/$/,''); store.set('rezka', REZKA); toast('Сохранено') };
   $('#rzForm').onsubmit = saveR; $('#rzSave').onclick = saveR;
   $('#exp').onclick = () => $('#expOut').textContent = btoa(unescape(encodeURIComponent(JSON.stringify(saved))));
-  $('#imp').onclick = () => { const s = prompt('Вставьте копию:'); if(!s) return; try{ saved = JSON.parse(decodeURIComponent(escape(atob(s.trim())))); saveAll(); closeModals(); checkEpisodes(); render(view); toast('Закладки восстановлены') }catch(e){ toast('Не удалось прочитать копию') } };
+  $('#imp').onclick = () => { const t = prompt('Вставьте копию:'); if(!t) return; try{ saved = JSON.parse(decodeURIComponent(escape(atob(t.trim())))); saveAll(); checkEpisodes(); toast('Закладки восстановлены') }catch(e){ toast('Не удалось прочитать копию') } };
   $('#clr').onclick = () => { Object.keys(localStorage).filter(k => k.indexOf('kpc:')===0).forEach(k => localStorage.removeItem(k)); sessionStorage.clear(); location.reload() };
+  focusFirst(prev, '#setWrap .f');
 };
 
 /* ====== клики ====== */
@@ -2367,7 +2459,7 @@ const TOUCH = !IS_TV && window.matchMedia && matchMedia('(hover: none)').matches
 if(TOUCH){
   document.body.classList.add('touch');
   const nativeFocus = HTMLElement.prototype.focus;
-  HTMLElement.prototype.focus = function(o){ if(this.tagName === 'INPUT') return nativeFocus.call(this, o) };
+  HTMLElement.prototype.focus = function(){};   // фокус — только касанием; клавиатура не выскакивает сама
   document.addEventListener('click', e => setTimeout(() => { const a = document.activeElement; if(a && a.tagName !== 'INPUT' && a.blur) a.blur() }, 0), true);
 }
 let LITE = store.get('lite', 'auto');
