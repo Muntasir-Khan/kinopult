@@ -222,6 +222,25 @@ body.lite .clock,body.lite .heroInfo *{text-shadow:none!important}
 #tRes .grid{padding-left:var(--side)}
 .micBtn.on{background:var(--gold);color:#0b0b0d}
 
+
+/* подсказки поиска */
+.sugs{margin-top:calc(14*var(--u));max-width:calc(1100*var(--u));border-radius:calc(20*var(--u));background:rgba(18,19,24,.96);border:1px solid rgba(255,255,255,.08);overflow:hidden}
+.sugs:empty{display:none}
+.sug{display:flex;align-items:center;width:100%;padding:calc(12*var(--u)) calc(22*var(--u));text-align:left;border-top:1px solid rgba(255,255,255,.05)}
+.sug:first-child{border-top:0}
+.sug i{width:calc(46*var(--u));height:calc(66*var(--u));flex:none;border-radius:calc(7*var(--u));background:var(--s2) center/cover no-repeat;margin-right:calc(20*var(--u))}
+.sug i.round{width:calc(60*var(--u));height:calc(60*var(--u));border-radius:50%}
+.sug b{font-size:calc(24*var(--u));font-weight:700}
+.sug small{display:block;margin-top:calc(4*var(--u));font-size:calc(19*var(--u));color:var(--muted)}
+.sug .sr{margin-left:auto;padding-left:calc(20*var(--u));font-size:calc(21*var(--u));font-weight:700;color:var(--gold2)}
+.sug:focus{background:var(--text);color:#0b0b0d}
+.sug:focus small,.sug:focus .sr{color:#4d4434}
+.didyou{padding:0 calc(60*var(--u)) calc(6*var(--u)) var(--side);font-size:calc(22*var(--u));color:var(--muted)}
+.didyou b{color:var(--gold2)}
+.syncCode{font-size:calc(44*var(--u));font-weight:900;letter-spacing:.08em;color:var(--gold);margin:calc(6*var(--u)) 0 calc(14*var(--u))}
+.tauto{font-size:calc(20*var(--u));color:var(--muted);margin:calc(-4*var(--u)) 0 calc(16*var(--u))}
+.tauto b{color:var(--gold2);font-weight:600}
+
 /* ---------- билборд ---------- */
 .hero{position:absolute;top:0;left:0;right:0;height:calc(1000*var(--u));z-index:0;overflow:hidden}
 .hero .bg{position:absolute;top:0;left:0;right:0;bottom:0;background:center 18%/cover no-repeat;opacity:0;transition:opacity .9s;transform:scale(1.02)}
@@ -431,6 +450,7 @@ let REZKA = store.get('rezka', DEFAULT_REZKA);
 let RSRC = store.get('rsrc', 'kp');            // какой рейтинг показывать: kp | imdb | avg
 const TIMG = (p, w) => p ? `https://image.tmdb.org/t/p/${w||'w342'}${p}` : '';
 const ICON = {
+  hide:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>',
   mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
   eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
   film:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg>',
@@ -657,7 +677,7 @@ let saved = store.get('saved', []).map(s => {
 });
 const keyOf = it => (it.src==='kp' ? 'kp' : it.type) + ':' + it.id;
 const isSaved = it => saved.some(s => s.key === keyOf(it));
-const saveAll = () => store.set('saved', saved);
+const saveAll = quiet => { store.set('saved', saved); if(!quiet) touch('saved') };
 function toggleSave(it){
   if(isSaved(it)){ saved = saved.filter(s => s.key !== keyOf(it)); toast('Убрано из закладок') }
   else { const c = Object.assign({}, it); delete c._kicker; c.key = keyOf(it); c.added = Date.now(); saved.unshift(c); toast('Добавлено в закладки'); if(it.type==='tv') checkEpisodes() }
@@ -674,7 +694,7 @@ async function checkEpisodes(){
       if(s.seen === undefined) s.seen = s.last ? s.last.id : 0;
     }catch(e){}
   }));
-  saveAll();
+  saveAll(true);
   if(!anyOpen() && (view === 'saved' || view === 'home')) render(view, true);
 }
 
@@ -683,7 +703,7 @@ let hist = store.get('hist', []), histIdx = {};
 const reindexHist = () => { histIdx = {}; hist.forEach(h => histIdx[h.key] = h) };
 reindexHist();
 const histOf = it => histIdx[keyOf(it)];
-const saveHist = () => { hist = hist.slice(0, 500); store.set('hist', hist); reindexHist() };
+const saveHist = quiet => { hist = hist.slice(0, 500); store.set('hist', hist); reindexHist(); if(!quiet) touch('hist') };
 function histSet(it, patch){
   const k = keyOf(it);
   let h = histIdx[k];
@@ -709,6 +729,67 @@ async function resolveTmdb(it){
   try{ const f = await tmdb('find/' + im, {external_source:'imdb_id'}); const r = (it.type==='tv' ? f.tv_results : f.movie_results) || []; return r[0] ? r[0].id : null }catch(e){ return null }
 }
 
+/* ====== не интересно ====== */
+const ntitle = t => String(t||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]/g,'');
+let hidden = store.get('hidden', []), hidIdx = {};
+const reindexHidden = () => { hidIdx = {}; hidden.forEach(h => { hidIdx[h.key] = 1; if(h.tmdb) hidIdx[h.type+':'+h.tmdb] = 1; hidIdx['t:'+ntitle(h.title)+':'+h.year] = 1 }) };
+reindexHidden();
+const saveHidden = () => { store.set('hidden', hidden); reindexHidden(); touch('hidden') };
+const isHidden = it => !!(hidIdx[keyOf(it)] || (it.tmdb && hidIdx[it.type+':'+it.tmdb]) || (it.title && hidIdx['t:'+ntitle(it.title)+':'+it.year]));
+function toggleHidden(it){
+  if(isHidden(it)){ hidden = hidden.filter(h => !(h.key===keyOf(it) || (it.tmdb && h.tmdb===it.tmdb && h.type===it.type) || (ntitle(h.title)===ntitle(it.title) && h.year===it.year))); saveHidden(); return false }
+  hidden.unshift({key:keyOf(it), src:it.src, id:it.id, type:it.type, title:it.title, year:it.year, poster:it.poster, posterBig:it.posterBig, tmdb:it.src==='tmdb' ? it.id : it.tmdb||null, imdb:it.imdb||null, genres:it.genres, genre_ids:it.genre_ids, lang:it.lang, ts:Date.now()});
+  saveHidden(); return true;
+}
+// скрытое не показываем в подборках; в поиске, закладках и истории — показываем
+const hideCtx = () => detailOpen() || ['search','saved','hist'].indexOf(view) < 0;
+
+/* ====== синхронизация между устройствами (без аккаунтов — по коду) ====== */
+const SYNC = {saved:() => saved, hist:() => hist, taste:() => taste, hidden:() => hidden};
+const SYNC_SET = {saved:l => { saved = l; store.set('saved', saved) }, hist:l => { hist = l; store.set('hist', hist); reindexHist() },
+  taste:l => { taste = l; store.set('taste', taste) }, hidden:l => { hidden = l; store.set('hidden', hidden); reindexHidden() }};
+let syncId = store.get('syncId', ''), pushT = 0, syncBusy = false;
+const mtOf = c => store.get('mt_' + c, 0);
+function touch(c){ store.set('mt_' + c, Date.now()); if(syncId){ clearTimeout(pushT); pushT = setTimeout(syncPush, 1500) } }
+async function sha256(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return Array.from(new Uint8Array(b)).map(x => ('0'+x.toString(16)).slice(-2)).join('') }
+function applyRemote(d){
+  let changed = false, needPush = false;
+  Object.keys(SYNC).forEach(c => {
+    const r = d && d[c];
+    if(r && r.mt > mtOf(c)){ SYNC_SET[c](r.list || []); store.set('mt_' + c, r.mt); changed = true }
+    else if(mtOf(c) > (r ? r.mt : 0)) needPush = true;
+  });
+  if(changed){ if(!anyOpen() && ['home','saved','hist','taste'].indexOf(view) >= 0) render(view, true); checkEpisodes() }
+  return needPush;
+}
+async function syncPull(){
+  if(!syncId || syncBusy) return; syncBusy = true;
+  try{ const r = await fetch('/sync?id=' + syncId, {cache:'no-store'}); if(r.ok && applyRemote(await r.json())){ syncBusy = false; return syncPush() } }catch(e){}
+  syncBusy = false;
+}
+async function syncPush(){
+  if(!syncId) return; clearTimeout(pushT);
+  const body = {}; Object.keys(SYNC).forEach(c => body[c] = {mt:mtOf(c), list:SYNC[c]()});
+  try{ const r = await fetch('/sync?id=' + syncId, {method:'POST', body:JSON.stringify(body), headers:{'Content-Type':'application/json'}}); if(r.ok) applyRemote(await r.json()) }catch(e){}
+}
+// подключение: объединяем то, что есть тут, с тем, что уже на сервере
+async function syncJoin(code){
+  const id = await sha256('kinopult:' + code.replace(/\D/g,''));
+  let remote = {};
+  try{ const r = await fetch('/sync?id=' + id, {cache:'no-store'}); if(r.ok) remote = await r.json() }catch(e){ toast('Нет связи с сервером'); return false }
+  syncId = id; store.set('syncId', id); store.set('syncCode', code);
+  Object.keys(SYNC).forEach(c => {
+    const loc = SYNC[c](), rem = (remote[c] && remote[c].list) || [], m = {};
+    rem.concat(loc).forEach(x => { const k = x.key; if(!k) return; if(!m[k] || (x.ts||x.added||0) > (m[k].ts||m[k].added||0)) m[k] = x });
+    const list = Object.keys(m).map(k => m[k]).sort((a,b) => (b.ts||b.added||0) - (a.ts||a.added||0));
+    SYNC_SET[c](list); store.set('mt_' + c, Date.now());
+  });
+  await syncPush(); checkEpisodes();
+  return true;
+}
+setInterval(syncPull, 45000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) syncPull() });
+
 /* ====== карточки ====== */
 const ITEMS = new Map();
 const reg = it => { const k = keyOf(it); if(!ITEMS.has(k)) ITEMS.set(k, it); return k };
@@ -723,6 +804,7 @@ function flagOf(it, showNext){
 }
 function card(it, opts){
   opts = opts || {};
+  if(!opts.keepHidden && hideCtx() && isHidden(it)) return '';
   const k = reg(it);
   return `<button class="card f" data-item="${k}">
     <div class="p" style="${it.poster?`background-image:url('${it.poster}')`:''}">${it.poster?'':`<div class="ph">${esc(it.title)}</div>`}${flagOf(it, opts.showNext)}${pillHTML(it, opts.src)}</div>
@@ -731,6 +813,7 @@ function card(it, opts){
 }
 function lcard(it, opts){
   opts = opts || {};
+  if(hideCtx() && isHidden(it)) return '';
   const k = reg(it), img = it.still || it.backdrop || it.poster;
   const info = [it.year, genresOf(it).slice(0,2).join(', ')].filter(Boolean).join(' · ');
   return `<button class="lcard f" data-item="${k}">
@@ -745,6 +828,7 @@ function tcard(it, n){
 const moreCard = action => `<button class="more-card f" ${action}>${ICON.arrow}Смотреть все</button>`;
 function row(title, items, o){
   o = o || {};
+  if(hideCtx()) items = items.filter(i => !isHidden(i));
   if(!items.length) return '';
   const body = o.kind==='top' ? items.slice(0,10).map((it,i) => tcard(it, i+1)).join('') : items.map(i => (o.kind==='wide' ? lcard : card)(i, o)).join('');
   return `<div class="row"${o.id?` id="${o.id}"`:''}><div class="rowTitle">${title}${o.sub?`<small>${o.sub}</small>`:''}</div><div class="rail">${body}${o.more?moreCard(o.more):''}</div></div>`;
@@ -1223,29 +1307,32 @@ function calendarHTML(){
 }
 
 /* --- история --- */
-let histKind = 'all', histSt = 'all';
+let histKind = 'all', histSt = 'all', histSort = 'recent';
 const KINDS = [['all','Всё'],['movie','Фильмы'],['tv','Сериалы'],['cartoon','Мультфильмы'],['anime','Аниме']];
 views.hist = (v, prev) => {
-  const base = hist.filter(h => histSt==='all' || h.st===histSt);
+  const isHid = histSt==='hidden';
+  const base = isHid ? hidden : hist.filter(h => histSt==='all' || h.st===histSt);
   const cnt = k => base.filter(h => k==='all' || kindOf(h)===k).length;
-  const items = base.filter(h => histKind==='all' || kindOf(h)===histKind)
-    .map(h => Object.assign({}, h, {role: h.st==='done' ? 'просмотрено' : h.ep ? epLabel(h.ep) : 'смотрю'}));
+  let items = base.filter(h => histKind==='all' || kindOf(h)===histKind)
+    .map(h => Object.assign({}, h, {role: isHid ? 'скрыто' : h.st==='done' ? (h.my ? '★ ' + h.my + ' · просмотрено' : 'просмотрено') : h.ep ? epLabel(h.ep) : 'смотрю'}));
+  if(histSort==='my') items.sort((a,b) => (b.my||0) - (a.my||0) || (b.ts||0) - (a.ts||0));
   const seg = (arr, cur, attr, counts) => arr.map(o => `<button class="chip f ${cur===o[0]?'on':''}" data-${attr}="${o[0]}">${o[1]}${counts?`<small>${cnt(o[0])}</small>`:''}</button>`).join('');
   $('#view').innerHTML = `<div class="page">
     <div class="pageHead"><h2>История</h2><span class="count">${hist.length ? `смотрю: ${hist.filter(h=>h.st==='watching').length} · просмотрено: ${hist.filter(h=>h.st==='done').length}` : ''}</span></div>
     <div class="hfilters">
-      <div class="seg">${seg([['all','Все'],['watching','Смотрю'],['done','Просмотрено']], histSt, 'hst')}</div>
+      <div class="seg">${seg([['all','Все'],['watching','Смотрю'],['done','Просмотрено'],['hidden','Не интересно']], histSt, 'hst')}</div>
       <div class="seg">${seg(KINDS, histKind, 'hkind', true)}</div>
+      ${isHid ? '' : `<div class="seg">${seg([['recent','Недавние'],['my','По моей оценке']], histSort, 'hsort')}</div>`}
     </div>
-    ${items.length ? `<div class="grid">${items.map(i => card(i, {role:true})).join('')}</div>` :
-      `<div class="note"><b>${hist.length ? 'Здесь пока пусто.' : 'История пока пустая.'}</b><br>Всё, что вы открываете на rezka, попадает сюда в «Смотрю». В карточке фильма нажмите «Посмотрел», а у сериала отметьте серию, на которой остановились.</div>`}
+    ${items.length ? `<div class="grid">${items.map(i => card(i, {role:true, keepHidden:true})).join('')}</div>` :
+      `<div class="note"><b>${isHid ? 'Скрытого нет.' : hist.length ? 'Здесь пока пусто.' : 'История пока пустая.'}</b><br>${isHid ? 'В карточке фильма нажмите «Не интересно» — он перестанет попадаться в подборках и в «Случайном».' : 'Всё, что вы открываете на rezka, попадает сюда в «Смотрю». В карточке нажмите «Посмотрел» и поставьте оценку или «Не смотрел», если передумали.'}</div>`}
   </div>`;
   focusFirst(prev, '[data-hst].on');
 };
 
 /* --- подбор по вкусу --- */
 let taste = store.get('taste', []), tasteRes = null, tasteType = 'all', tasteFound = [];
-const saveTaste = () => store.set('taste', taste);
+const saveTaste = () => { store.set('taste', taste); touch('taste') };
 const slimSeed = it => ({key:keyOf(it), src:it.src, id:it.id, tmdb:it.tmdb||null, imdb:it.imdb||null, type:it.type, title:it.title, year:it.year, poster:it.poster});
 views.taste = (v, prev) => {
   const keys = taste.map(t => t.key);
@@ -1260,8 +1347,9 @@ views.taste = (v, prev) => {
       <p class="lead">Добавьте несколько фильмов или сериалов, которые вам очень понравились. Подберём похожие по стилю и настроению — и чем больше совпадений, тем выше в списке.</p>
       <h4>Ваш выбор${taste.length ? ` · ${taste.length}` : ''}</h4>
       <div class="seeds">${taste.length ? taste.map(x => seed(x, 'tdel')).join('') : '<span class="tseed empty">Пока ничего — добавьте через поиск ниже или из своей истории</span>'}</div>
+      ${(() => { const a = autoSeeds(); return a.length ? `<p class="tauto">Ещё учитываем ваши оценки: ${a.slice(0,6).map(h => `<b>${esc(h.title)} ★${h.my}</b>`).join(', ')}${a.length > 6 ? ` и ещё ${a.length-6}` : ''}</p>` : '' })()}
       <div class="btns" style="margin-top:6px">
-        <button class="btn main f" id="tGo" ${taste.length ? '' : 'disabled'}>${ICON.dice}Подобрать${taste.length ? '' : ' (добавьте хотя бы один)'}</button>
+        <button class="btn main f" id="tGo" ${taste.length || autoSeeds().length ? '' : 'disabled'}>${ICON.dice}Подобрать${taste.length || autoSeeds().length ? '' : ' (добавьте хотя бы один)'}</button>
         ${taste.length ? `<button class="btn f" id="tClear">Очистить</button>` : ''}
       </div>
       <h4>Добавить</h4>
@@ -1282,12 +1370,15 @@ views.taste = (v, prev) => {
   if($('#tClear')) $('#tClear').onclick = () => { taste = []; tasteRes = null; saveTaste(); render('taste') };
   focusFirst(prev, tasteRes ? '#tRes .card' : taste.length ? '#tGo' : '#tQ');
 };
+const autoSeeds = () => { const keys = taste.map(t => t.key); return hist.filter(h => h.st==='done' && h.my >= 8 && keys.indexOf(h.key) < 0).sort((a,b) => b.my - a.my || b.ts - a.ts).slice(0, 8) };
 async function tasteRun(){
-  if(!taste.length) return;
+  const seeds = taste.map(s => Object.assign({}, s, {w:1.3})).concat(autoSeeds().map(h => Object.assign({}, h, {w:(h.my - 6) / 2})))
+    .concat(hist.filter(h => h.st==='done' && h.my && h.my <= 4).slice(0, 4).map(h => Object.assign({}, h, {w:-0.8})));
+  if(!seeds.some(s => s.w > 0)) return;
   $('#tRes').innerHTML = `<div class="rowTitle" style="padding-left:var(--side)">Подбираем…</div>` + skeleton(7);
   const pool = {}, seedIds = {}, doneT = {};
   hist.filter(h => h.st==='done').forEach(h => { doneT[(h.title||'').toLowerCase()] = 1; if(h.src==='tmdb') doneT[h.type+':'+h.id] = 1; else if(h.tmdb) doneT[h.type+':'+h.tmdb] = 1 });
-  await Promise.all(taste.map(async s => {
+  await Promise.all(seeds.map(async s => {
     const id = await resolveTmdb(s); if(!id) return;
     seedIds[s.type+':'+id] = 1;
     const pages = await Promise.all([1,2].map(pg => tmdb(`${s.type}/${id}/recommendations`, {page:pg}).catch(() => ({results:[]}))));
@@ -1296,10 +1387,10 @@ async function tasteRun(){
     list.forEach((x, i) => {
       const n = normT(x, x.media_type || s.type); if(!n.poster || !n.date || n.date > today) return;
       const k = keyOf(n), e = pool[k] || (pool[k] = {it:n, score:0, from:[]});
-      e.score += 1.2 - i / 50; if(e.from.indexOf(s.title) < 0) e.from.push(s.title);
+      e.score += (1.2 - i / 50) * s.w; if(s.w > 0 && e.from.indexOf(s.title) < 0) e.from.push(s.title);
     });
   }));
-  const res = Object.keys(pool).map(k => pool[k]).filter(e => !seedIds[k2(e.it)] && !doneT[k2(e.it)] && !doneT[(e.it.title||'').toLowerCase()])
+  const res = Object.keys(pool).map(k => pool[k]).filter(e => e.from.length && e.score > 0 && !isHidden(e.it) && !seedIds[k2(e.it)] && !doneT[k2(e.it)] && !doneT[(e.it.title||'').toLowerCase()])
     .map(e => { const q = e.it.tmdbVotes >= 200 ? 0.55 + e.it.tmdbRating / 18 : 0.7; e.score = (e.score + (e.from.length - 1) * 0.9) * q; return e })
     .sort((a,b) => b.score - a.score).slice(0, 49)
     .map(e => Object.assign(e.it, {role: 'как ' + e.from.slice(0,2).join(' и ') + (e.from.length > 2 ? ` и ещё ${e.from.length-2}` : '')}));
@@ -1333,8 +1424,52 @@ views.saved = (v, prev) => {
   focusFirst(prev, '[data-stab].on');
 };
 
+/* --- умный поиск --- */
+const nq = t => String(t||'').toLowerCase().replace(/ё/g,'е').replace(/[«»"'`.,:;!?()\[\]\-–—_/\\]+/g,' ').replace(/\s+/g,' ').trim();
+const LAT = "qwertyuiop[]asdfghjkl;'zxcvbnm,.`", CYR = 'йцукенгшщзхъфывапролджэячсмитьбюё';
+const swapLayout = t => t.split('').map(ch => { const i = LAT.indexOf(ch.toLowerCase()); return i >= 0 ? CYR[i] : ch }).join('');
+const grams = t => { t = '  ' + nq(t) + ' '; const g = {}; for(let i = 0; i < t.length - 2; i++) g[t.substr(i,3)] = 1; return g };
+function simText(a, b){
+  a = nq(a); b = nq(b); if(!a || !b) return 0;
+  if(a === b || a.replace(/ /g,'') === b.replace(/ /g,'')) return 2;
+  let bonus = b.indexOf(a) === 0 ? 0.5 : b.indexOf(a) > 0 ? 0.3 : 0;
+  const ga = grams(a), gb = grams(b); let n = 0, na = 0, nb = 0;
+  for(const k in ga){ na++; if(gb[k]) n++ } for(const k in gb) nb++;
+  return 2 * n / (na + nb) + bonus;
+}
+function queryVariants(q){
+  const v = [q], w = nq(q).split(' ');
+  if(/^[a-z0-9 ,.;'\[\]`]+$/i.test(q) && /[a-z]/i.test(q)){ const sw = swapLayout(q.toLowerCase()); if(sw !== q) v.push(sw) }   // забыли раскладку: «ljrnjh» → «доктор»
+  w.forEach((x, i) => { if(x.length >= 5){ const c = w.slice(); c[i] = x.slice(0, Math.max(3, x.length - 3)); v.push(c.join(' ')) } });   // опечатка в конце слова
+  if(w.length >= 2) w.forEach((x, i) => { if(x.length >= 3){ const c = w.filter((_, j) => j !== i).join(' '); if(c.length >= 4) v.push(c) } });   // опечатка в целом слове
+  if(w.length >= 2 && w.every(x => x.length >= 3)) v.push(w.map(x => x.slice(0, 3)).join(' '));   // «гарии потер» → «гар пот»
+  if(w.length === 1 && w[0].length >= 6) v.push(w[0].slice(0, 4));
+  return v.filter((x, i, a) => a.indexOf(x) === i).slice(0, 8);
+}
+async function smartSearch(q, quick){
+  const vs = queryVariants(q);
+  const rs = await Promise.all(vs.map(x => tmdb('search/multi', {query:x}).then(d => d.results || []).catch(() => [])));
+  const seen = {}, titles = [], people = [];
+  rs.forEach((list, vi) => list.forEach(x => {
+    const k = x.media_type + x.id; if(seen[k]) return; seen[k] = 1;
+    const sim = t => Math.max(simText(q, t), vi > 0 && /[a-z]/i.test(q) ? simText(vs[vi], t) - 0.1 : 0);
+    if(x.media_type === 'person'){
+      const parts = nq(x.name).split(' '); let m = sim(x.name);
+      parts.forEach((_, i) => { if(i) m = Math.max(m, sim(parts.slice(i).join(' '))) });   // «нолан» → Кристофер Нолан
+      const s = m + (vi === 0 ? 0.2 : 0) + Math.min(0.7, (x.popularity||0) / 12); if(s > 0.6) people.push({x:x, s:s}); return }
+    if(x.media_type !== 'movie' && x.media_type !== 'tv') return;
+    const n = normT(x); if(!n.title || (n.date && n.date > today && !n.poster)) return;
+    const s = Math.max(sim(n.title), sim(n.orig)) + (vi === 0 ? 0.25 : 0) + Math.min(0.45, Math.log(1 + n.tmdbVotes) / 20);
+    if(s > 0.5) titles.push({it:n, s:s});
+  }));
+  titles.sort((a,b) => b.s - a.s); people.sort((a,b) => b.s - a.s);
+  const items = titles.map(t => t.it), best = items[0];
+  const exact = best && (nq(best.title).indexOf(nq(q)) >= 0 || nq(best.orig).indexOf(nq(q)) >= 0);
+  return {items:items, people:people.map(p => Object.assign(personOf(p.x), {s:p.s})), top:titles[0] ? titles[0].s : 0, fix: best && !exact ? best.title : ''};
+}
+
 /* --- поиск --- */
-let lastQuery = '', searchScope = 'all';
+let lastQuery = '', searchScope = 'all', sugT = 0, sugTok = 0;
 const SCOPES = [['all','Всё'],['movie','Фильмы'],['tv','Сериалы'],['anime','Аниме'],['cartoon','Мультфильмы'],['people','Люди']];
 const initials = n => String(n||'').split(/\s+/).filter(Boolean).slice(0,2).map(w => w[0]).join('').toUpperCase();
 function pcard(x){
@@ -1344,11 +1479,15 @@ function pcard(x){
 const peopleRow = (title, list) => list.length ? `<div class="row"><div class="rowTitle">${title}</div><div class="rail">${list.map(pcard).join('')}</div></div>` : '';
 const personOf = x => ({id:x.id, name:x.name, photo:TIMG(x.profile_path,'w185'),
   role:({Acting:'Актёр', Directing:'Режиссёр', Writing:'Сценарист', Production:'Продюсер'}[x.known_for_department]||'') + ((x.known_for||[])[0] ? ' · ' + ((x.known_for[0].title||x.known_for[0].name)||'') : '')});
-async function searchTitles(q, scope){
+async function searchTitles(q, scope, smart){
   if(scope==='all'){
-    try{ const d = await altGet('v2.1/films/search-by-keyword', {keyword:q, page:1}); const r = (d.films||[]).map(altDoc).map(normK).filter(x => x.title); if(r.length) return r }catch(e){}
-    try{ const d = await kp('v1.4/movie/search', {query:q, limit:42}); return (d.docs||[]).map(normK).filter(x => x.title) }
-    catch(e){ const d = await tmdb('search/multi', {query:q}); return (d.results||[]).filter(x => x.media_type!=='person').map(x => normT(x)) }
+    let k = [];
+    try{ const d = await altGet('v2.1/films/search-by-keyword', {keyword:q, page:1}); k = (d.films||[]).map(altDoc).map(normK).filter(x => x.title) }catch(e){}
+    if(!k.length){ try{ const d = await kp('v1.4/movie/search', {query:q, limit:42}); k = (d.docs||[]).map(normK).filter(x => x.title) }catch(e){} }
+    // Кинопоиск нашёл похожее на запрос — берём его (там рейтинги КП), умный поиск дополняет
+    const good = k.length && Math.max(simText(q, k[0].title), simText(q, k[0].orig)) >= 0.6;
+    const extra = (smart && smart.items || []).filter(t => !k.some(x => ntitle(x.title)===ntitle(t.title) && x.year===t.year));
+    return good ? k.concat(extra.slice(0, 14)) : (smart && smart.items.length ? smart.items.concat(k.filter(x => !smart.items.some(t => ntitle(t.title)===ntitle(x.title)))) : k);
   }
   // по видам: обычный поиск по названию (2 страницы) + самые популярные совпадения, вид отбираем сами
   const jobs = [1,2].map(pg => altGet('v2.1/films/search-by-keyword', {keyword:q, page:pg}).then(d => (d.films||[]).map(altDoc)).catch(() => []));
@@ -1356,11 +1495,14 @@ async function searchTitles(q, scope){
   const seen = {}; let list = [];
   (await Promise.all(jobs)).forEach(l => l.map(normK).forEach(x => { if(x.id && !seen[x.id]){ seen[x.id] = 1; list.push(x) } }));
   if(!list.length){ try{ const d = await kp('v1.4/movie/search', {query:q, limit:42}); list = (d.docs||[]).map(normK) }catch(e){} }
-  return list.filter(x => x.title && kindOf(x)===scope);
+  list = list.filter(x => x.title && kindOf(x)===scope);
+  if(!list.length && smart) list = smart.items.filter(x => kindOf(x)===scope);   // опечатка — берём из умного поиска
+  return list;
 }
 views.search = () => {
   $('#view').innerHTML = `<div class="page"><div class="searchBox">
       <form class="searchField" id="sForm">${ICON.search}<input class="f" id="sQ" placeholder="Фильм, сериал, аниме, актёр, режиссёр…" autocomplete="off" value="${esc(lastQuery)}"></form>
+      <div class="sugs" id="sSug"></div>
       <div class="opts scopes">${SCOPES.map(o => `<button class="chip f ${searchScope===o[0]?'on':''}" data-scope="${o[0]}">${o[1]}</button>`).join('')}</div>
       <div class="btns" style="margin-top:0"><button class="btn main f" id="sGo">${ICON.search}Найти</button><button class="btn f micBtn" id="sMic">${ICON.mic}Голосом</button><button class="btn f" id="sRezka">Искать сразу на rezka</button></div>
     </div><div id="sRes"></div></div>`;
@@ -1369,16 +1511,21 @@ views.search = () => {
     const q = $('#sQ').value.trim(); if(!q) return; lastQuery = q;
     const tok = ++runTok, scope = searchScope;
     $('#sRes').innerHTML = skeleton(7);
+    $('#sSug').innerHTML = ''; clearTimeout(sugT); sugTok++;
     let html = '';
+    const smart = await smartSearch(q).catch(() => ({items:[], people:[], fix:''}));
+    if(tok !== runTok) return;
     if(scope==='people' || scope==='all'){
-      let people = [];
-      try{ const d = await tmdb('search/person', {query:q}); people = (d.results||[]).filter(x => scope==='people' || (x.profile_path && x.popularity >= 2)).map(personOf) }catch(e){}
+      let people = smart.people;
+      if(scope==='people' && !people.length){ try{ const d = await tmdb('search/person', {query:q}); people = (d.results||[]).map(personOf) }catch(e){} }
+      if(scope==='all') people = people.filter(p => p.photo);
       if(scope==='people') html = people.length ? `<div class="rowTitle">Люди</div><div class="grid">${people.map(pcard).join('')}</div>` : '';
       else html = peopleRow('Люди', people.slice(0, 10));
     }
     if(scope!=='people'){
       let items = [];
-      try{ items = await searchTitles(q, scope) }catch(e){}
+      try{ items = await searchTitles(q, scope, smart) }catch(e){}
+      if(smart.fix && items.length && items[0].title === smart.fix) html = `<div class="didyou">Похоже, вы искали <b>«${esc(smart.fix)}»</b></div>` + html;
       if(items.length) html += `<div class="rowTitle">${scope==='all' ? 'Фильмы и сериалы' : SCOPES.find(o => o[0]===scope)[1]}</div><div class="grid">${items.map(i => card(i)).join('')}</div>`;
     }
     if(tok !== runTok || view !== 'search') return;
@@ -1398,10 +1545,19 @@ views.search = () => {
       r.onend = () => $('#sMic').classList.remove('on');
       r.start() }catch(err){ $('#sQ').focus(); toast('Зажмите кнопку микрофона на пульте') }
   };
-  // текст из голосового ввода пульта появляется в поле сам — ищем без нажатия «Найти»
-  let autoT = 0;
-  $('#sQ').addEventListener('input', () => { clearTimeout(autoT); const q = $('#sQ').value.trim();
-    if(q.length >= 3 && q !== lastQuery) autoT = setTimeout(() => { if($('#sQ') && $('#sQ').value.trim() === q) run() }, 1600) });
+  // подсказки по мере ввода (и после голосового ввода пульта) — из TMDB, без расхода лимитов Кинопоиска
+  $('#sQ').addEventListener('input', () => { clearTimeout(sugT); const q = $('#sQ').value.trim(), my = ++sugTok;
+    if(q.length < 2){ $('#sSug').innerHTML = ''; return }
+    sugT = setTimeout(async () => {
+      const r = await smartSearch(q, true).catch(() => null);
+      if(!r || my !== sugTok || view !== 'search' || !$('#sSug')) return;
+      const pfirst = r.people[0] && r.people[0].s > r.top;
+      const prow = p => `<button class="sug f" data-person="${p.id}"><i class="round" style="${p.photo?`background-image:url('${p.photo}')`:''}"></i><span><b>${esc(p.name)}</b><small>${esc(p.role||'')}</small></span></button>`;
+      const rows = (pfirst ? [prow(r.people[0])] : []).concat(r.items.slice(0, 6).map(it => { const k = reg(it), sc = scoreOf(it);
+        return `<button class="sug f" data-sug="${k}"><i style="${it.poster?`background-image:url('${it.poster}')`:''}"></i><span><b>${esc(it.title)}</b><small>${[it.year, it.type==='tv'?'Сериал':'Фильм', it.orig && it.orig!==it.title ? esc(it.orig) : ''].filter(Boolean).join(' · ')}</small></span>${sc ? `<span class="sr">${r1(sc.v)}</span>` : ''}</button>` }))
+        .concat(r.people.slice(pfirst ? 1 : 0, 2).map(prow));
+      $('#sSug').innerHTML = rows.join('');
+    }, 350) });
   $('#sRezka').onclick = () => { const q=$('#sQ').value.trim(); if(q) rezkaSearch(q) };
   $$('[data-scope]').forEach(b => b.onclick = () => { searchScope = b.dataset.scope; $$('[data-scope]').forEach(x => x.classList.toggle('on', x===b)); if($('#sQ').value.trim()) run() });
   if(lastQuery) run(); else $('#sQ').focus();
@@ -1473,13 +1629,17 @@ async function renderFilm(entry, restore){
             ${extra.trailer ? `<button class="btn f" data-trailer="${extra.trailer}">${ICON.film}Трейлер</button>` : ''}
             <button class="btn f" data-save="${k}">${isSaved(it)?ICON.check+'В закладках':ICON.plus+'В закладки'}</button>
             ${s && hasNew(s) ? `<button class="btn f" data-seen="${k}">${ICON.check}Посмотрел ${ep(s.last)}</button>` : ''}
-            ${(() => { const h = histOf(it);
-              if(x.type==='tv') return `<button class="btn f" data-epopen="1">${ICON.eye}${h && h.st==='done' ? 'Досмотрен' : h && h.ep ? 'Остановился: ' + h.ep.s + '×' + h.ep.e : 'Отметить серию'}</button>`;
-              return `<button class="btn f" data-done="${k}">${h && h.st==='done' ? ICON.check + 'Просмотрено' : ICON.eye + 'Посмотрел'}</button>` })()}
+            ${(() => { const h = histOf(it), my = h && h.my ? ' · ★' + h.my : '';
+              if(x.type==='tv') return `<button class="btn f" data-epopen="1">${ICON.eye}${h && h.st==='done' ? 'Досмотрен' + my : h && h.ep ? 'Остановился: ' + h.ep.s + '×' + h.ep.e + my : h ? 'Смотрю — отметить' : 'Отметить серию'}</button>`;
+              if(h && h.st==='done') return `<button class="btn f" data-rateopen="1">${ICON.check}Просмотрено${my}</button>`;
+              if(h) return `<button class="btn f" data-rateopen="1">${ICON.eye}Смотрю — отметить</button>`;
+              return `<button class="btn f" data-done="${k}">${ICON.eye}Посмотрел</button>` })()}
+            <button class="btn f" data-hide="${k}">${isHidden(it) ? ICON.check + 'Скрыто · вернуть' : ICON.hide + 'Не интересно'}</button>
             ${opts.rand ? `<button class="btn f" data-rand="1">${ICON.dice}Другой случайный</button>` : ''}
             ${x.year ? `<button class="btn f" data-watch-noyear="${k}">Искать без года</button>` : ''}
           </div>
           ${entry.epOpen ? epPanel(entry, it, extra.tv) : ''}
+          ${entry.rateOpen ? ratePanel(it) : ''}
           ${epInfo}
           <div class="overview">${esc(x.overview || 'Описание пока не добавлено.')}</div>
           <dl class="facts">
@@ -1623,7 +1783,14 @@ function epPanel(entry, it, tv){
   const eps = []; for(let i = 1; i <= n; i++) eps.push(i);
   return `<div class="eppanel"><h4>Сезон</h4><div class="opts">${seasons.map(z => `<button class="chip f ${z.season_number===sz.season_number?'on':''}" data-eps="${z.season_number}">${z.season_number}</button>`).join('')}</div>
     <h4>На какой серии вы остановились</h4><div class="opts">${eps.map(e => `<button class="chip f epn ${h && h.ep && h.ep.s===sz.season_number && h.ep.e===e ? 'on' : ''}" data-epe="${e}">${e}</button>`).join('')}</div>
-    <div class="opts"><button class="chip f ${h && h.st==='done'?'on':''}" data-epdone="1">${ICON.check} Досмотрел сериал</button>${h ? `<button class="chip f" data-epclear="1">Убрать из истории</button>` : ''}</div></div>`;
+    <h4>Ваша оценка сериалу</h4>${rateChips(h)}
+    <div class="opts"><button class="chip f ${h && h.st==='done'?'on':''}" data-epdone="1">${ICON.check} Досмотрел сериал</button>${h ? `<button class="chip f" data-epclear="1">Не смотрел — убрать из истории</button>` : ''}</div></div>`;
+}
+const rateChips = h => `<div class="opts">${[1,2,3,4,5,6,7,8,9,10].map(n => `<button class="chip f epn ${h && h.my===n?'on':''}" data-rate="${n}">${n}</button>`).join('')}${h && h.my ? `<button class="chip f" data-rate="0">Без оценки</button>` : ''}</div>`;
+function ratePanel(it){
+  const h = histOf(it);
+  return `<div class="eppanel"><h4>${h && h.st==='done' ? 'Ваша оценка — учитывается в «Подборе по вкусу»' : 'Посмотрели? Поставьте оценку'}</h4>${rateChips(h)}
+    <div class="opts">${h && h.st!=='done' ? `<button class="chip f" data-rate="-1">${ICON.check} Посмотрел без оценки</button>` : ''}${h ? `<button class="chip f" data-unwatch="1">Не смотрел — убрать из истории</button>` : ''}</div></div>`;
 }
 
 /* --- страница человека: фильмография с вкладками и сортировкой --- */
@@ -1714,7 +1881,7 @@ async function randomPick(v, st){
     pool = randPool[key] = {items:shuffle(items)};
   }
   let it = pool.items.pop();
-  while(it && histOf(it) && histOf(it).st==='done') it = pool.items.pop();
+  while(it && ((histOf(it) && histOf(it).st==='done') || isHidden(it))) it = pool.items.pop();
   return it;
 }
 function startRandom(from){
@@ -1777,6 +1944,12 @@ $('#setBtn').onclick = () => {
   openPicker(`<div class="pickHead"><div><h3>Настройки</h3></div><div class="pickBtns"><button class="btn f" data-close="1">${ICON.back}Назад</button></div></div>
     <h4>Рейтинг на карточках</h4>${chips(SRCS, x => RSRC===x, 'gsrc')}
     <h4>Часы</h4>${chips([[5,'Казахстан, UTC+5'],[3,'Москва, UTC+3'],[6,'UTC+6'],['auto','Как на устройстве']], x => TZ===x, 'tz')}
+    <h4>Синхронизация между устройствами</h4>
+    ${syncId ? `<p>Закладки, история, оценки и скрытое общие на всех устройствах с этим кодом. Введите его на телефоне: Настройки → «Ввести код».</p><div class="syncCode">${esc(store.get('syncCode',''))}</div>
+      <div class="btns"><button class="btn f" id="syNow">Обновить сейчас</button><button class="btn f" id="syOff">Отключить на этом устройстве</button></div>` :
+      `<p>Создайте код здесь и введите его на другом устройстве — закладки и история станут общими. Аккаунт не нужен.</p>
+      <div class="btns"><button class="btn main f" id="syNew">Создать код</button></div>
+      <form class="searchField" id="syForm"><input class="f" id="syIn" inputmode="numeric" placeholder="Или введите код с другого устройства" autocomplete="off"></form>`}
     <h4>Облегчённый режим</h4><p>Без плавных анимаций и теней — на телевизоре заметно шустрее. «Авто» включает его на телевизоре.</p>${chips([['auto','Авто'],['on','Включён'],['off','Выключен']], x => LITE===x, 'lite')}
     <h4>Адрес rezka</h4><p>Если зеркало сменится — впишите новое.</p>
     <form class="searchField" id="rzForm"><input class="f" id="rzIn" value="${esc(REZKA)}" autocomplete="off"></form>
@@ -1794,6 +1967,13 @@ $('#setBtn').onclick = () => {
       $$('#pickerBody [data-gsrc]').forEach(x => x.classList.toggle('on', x.dataset.gsrc===RSRC));
       toast('Рейтинг: ' + SRC_NAME[RSRC]);
     });
+  const syDone = () => { closeModals(); $('#setBtn').click() };
+  if($('#syNew')) $('#syNew').onclick = async () => { let c = ''; const r = new Uint32Array(3); crypto.getRandomValues(r); r.forEach(x => c += ('0000' + (x % 10000)).slice(-4) + ' ');
+    if(await syncJoin(c.trim())){ toast('Код создан'); syDone() } };
+  if($('#syForm')) $('#syForm').onsubmit = async e => { e.preventDefault(); const c = $('#syIn').value.replace(/\D/g,''); if(c.length !== 12){ toast('В коде 12 цифр'); return }
+    if(await syncJoin(c.replace(/(\d{4})(?=\d)/g, '$1 '))){ toast('Подключено — данные объединены'); syDone() } };
+  if($('#syNow')) $('#syNow').onclick = async () => { await syncPull(); await syncPush(); toast('Синхронизировано') };
+  if($('#syOff')) $('#syOff').onclick = () => { syncId = ''; store.set('syncId', ''); store.set('syncCode', ''); toast('Синхронизация отключена'); syDone() };
   const saveR = e => { if(e) e.preventDefault(); let d = $('#rzIn').value.trim(); if(!/^https?:\/\//.test(d)) d='https://'+d; REZKA = d.replace(/\/$/,''); store.set('rezka', REZKA); toast('Сохранено') };
   $('#rzForm').onsubmit = saveR; $('#rzSave').onclick = saveR;
   $('#exp').onclick = () => $('#expOut').textContent = btoa(unescape(encodeURIComponent(JSON.stringify(saved))));
@@ -1805,14 +1985,26 @@ $('#setBtn').onclick = () => {
 const findItem = k => ITEMS.get(k) || saved.find(s => s.key===k);
 const watchTitle = it => it.kpTitle || it.title;
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-view],[data-item],[data-watch],[data-watch-noyear],[data-save],[data-seen],[data-person],[data-done],[data-epopen],[data-eps],[data-epe],[data-epdone],[data-epclear],[data-hst],[data-hkind],[data-tadd],[data-tdel],[data-ttype],[data-ptab],[data-psort],[data-pmt],[data-trailer],[data-fopen],[data-random],[data-rand],[data-mood],[data-genre],[data-unset],[data-reset],[data-more],[data-stab],[data-ssort],[data-close],[data-preset],[data-goto]');
+  const t = e.target.closest('[data-view],[data-item],[data-watch],[data-watch-noyear],[data-save],[data-seen],[data-person],[data-rateopen],[data-rate],[data-unwatch],[data-hide],[data-sug],[data-done],[data-epopen],[data-eps],[data-epe],[data-epdone],[data-epclear],[data-hst],[data-hkind],[data-hsort],[data-tadd],[data-tdel],[data-ttype],[data-ptab],[data-psort],[data-pmt],[data-trailer],[data-fopen],[data-random],[data-rand],[data-mood],[data-genre],[data-unset],[data-reset],[data-more],[data-stab],[data-ssort],[data-close],[data-preset],[data-goto]');
   if(!t) return;
   const d = t.dataset;
   if(d.close){ if(detailOpen() && mstack.length > 1) history.back(); else closeModals(); return }
   if(d.person){ openPerson(d.person); return }
-  if(d.done){ const it = findItem(d.done) || (mstack[mstack.length-1]||{}).it; if(!it) return; const h = histOf(it);
-    if(h && h.st==='done'){ histDel(it); toast('Убрано из просмотренного') } else { histSet(it, {st:'done'}); toast('Отмечено как просмотренное') }
-    const top = mstack[mstack.length-1]; if(top && top.redraw) top.redraw(); return }
+  if(d.sug){ const it = findItem(d.sug); if(it) openDetail(it); return }
+  if(d.done || d.rateopen || d.rate !== undefined || d.unwatch || d.hide){
+    const top = mstack[mstack.length-1]; if(!top || top.kind!=='film') return; const it = top.it;
+    let focusSel = null;
+    if(d.done){ histSet(it, {st:'done'}); top.rateOpen = true; toast('Отмечено как просмотренное'); focusSel = '#detailBody [data-rate="8"]' }
+    if(d.rateopen){ top.rateOpen = !top.rateOpen; focusSel = top.rateOpen ? '#detailBody .eppanel .chip.on, #detailBody [data-rate="8"]' : '#detailBody [data-rateopen]' }
+    if(d.rate !== undefined){ const n = +d.rate, h = histOf(it);
+      const st = it.type==='tv' ? (h ? h.st : 'done') : 'done';
+      histSet(it, {st:st, my:n > 0 ? n : undefined}); if(it.type!=='tv') top.rateOpen = false;
+      toast(n > 0 ? 'Ваша оценка: ' + n : 'Отмечено'); focusSel = it.type==='tv' ? `#detailBody [data-rate="${n}"]` : '#detailBody [data-rateopen]' }
+    if(d.unwatch){ histDel(it); top.rateOpen = false; toast('Убрано из истории'); focusSel = '#detailBody [data-done]' }
+    if(d.hide){ const on = toggleHidden(it); toast(on ? 'Больше не покажем в подборках' : 'Снова показываем'); focusSel = '#detailBody [data-hide]' }
+    if(top.redraw) top.redraw();
+    const f = focusSel && ($(focusSel.split(', ')[0]) || $(focusSel.split(', ')[1] || 'x')); if(f) f.focus({preventScroll:true});
+    return }
   if(d.epopen || d.eps || d.epe || d.epdone || d.epclear){ const top = mstack[mstack.length-1]; if(!top || top.kind!=='film') return; const it = top.it;
     if(d.epopen){ top.epOpen = !top.epOpen }
     if(d.eps){ top.epS = +d.eps }
@@ -1823,7 +2015,8 @@ document.addEventListener('click', e => {
     if(top.epOpen){ const f = d.eps ? $(`#detailBody [data-eps="${d.eps}"]`) : d.epe ? $(`#detailBody [data-epe="${d.epe}"]`) : $('#detailBody .eppanel .chip.on') || $('#detailBody .eppanel .chip'); if(f) f.focus({preventScroll:true}) }
     else { const b = $('#detailBody [data-epopen]'); if(b) b.focus({preventScroll:true}) }
     return }
-  if(d.hst || d.hkind){ if(d.hst) histSt = d.hst; if(d.hkind) histKind = d.hkind; render('hist'); const f = $(d.hst ? `[data-hst="${d.hst}"]` : `[data-hkind="${d.hkind}"]`); if(f) f.focus({preventScroll:true}); return }
+  if(d.hst || d.hkind || d.hsort){ if(d.hst) histSt = d.hst; if(d.hkind) histKind = d.hkind; if(d.hsort) histSort = d.hsort; render('hist');
+    const f = $(d.hst ? `[data-hst="${d.hst}"]` : d.hkind ? `[data-hkind="${d.hkind}"]` : `[data-hsort="${d.hsort}"]`); if(f) f.focus({preventScroll:true}); return }
   if(d.tadd){ const x = findItem(d.tadd) || tasteFound.find(z => z.key===d.tadd); if(x && !taste.some(z => z.key===x.key)){ taste.push(slimSeed(x)); saveTaste(); tasteFound = tasteFound.filter(z => z.key!==x.key) }
     render('taste'); const f = $('#tGo'); if(f) f.focus({preventScroll:true}); return }
   if(d.tdel){ const i = taste.findIndex(z => z.key===d.tdel); if(i>=0){ taste.splice(i,1); saveTaste() } render('taste'); const f = $$('.tseed')[Math.max(0,i-1)] || $('#tQ'); if(f) f.focus({preventScroll:true}); return }
@@ -2001,6 +2194,7 @@ tick(); setInterval(tick, 15000);
 history.replaceState({view:'home'}, '');
 (async () => {
   await loadGenres();
+  if(syncId) await Promise.race([syncPull(), new Promise(r => setTimeout(r, 2500))]);
   render('home');
   checkEpisodes();
   setInterval(checkEpisodes, 30*60*1000);
