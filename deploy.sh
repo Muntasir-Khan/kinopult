@@ -7,7 +7,7 @@ W="npx --yes wrangler"
 PROJECT=kinopult
 
 # в публикацию идёт только страница — keys.json остаётся на компьютере
-mkdir -p dist && cp index.html favicon.svg dist/
+mkdir -p dist && cp index.html favicon.svg manifest.webmanifest icon-*.png dist/
 
 # хранилище ответов (KV) — создаётся один раз
 if ! grep -q kv_namespaces wrangler.toml 2>/dev/null; then
