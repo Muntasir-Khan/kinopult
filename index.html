@@ -503,7 +503,7 @@ html.desk ::-webkit-scrollbar,html.desk::-webkit-scrollbar{display:none;width:0;
 html.desk .detail,html.desk .picker,html.desk .dpane,html.desk .dcats{scrollbar-width:none}
 .detail,.picker,.dpane{overscroll-behavior:contain}
 .detail{overflow-x:hidden}
-html.desk .tvOnly{display:none}
+html.desk .tvOnly,.phOnly{display:none}
 .rarr{display:none}
 .overview.open{white-space:pre-line;-webkit-line-clamp:unset!important;display:block}
 .moreTx{margin-top:calc(10*var(--u));padding:calc(6*var(--u)) 0;font-weight:700;font-size:calc(22*var(--u));color:#fff}
@@ -731,19 +731,20 @@ body:not(.lite) .modal.open .detail,body:not(.lite) .modal.open{animation:vin .2
   .mtabs b em{font-style:normal;color:var(--gold)}
   .gear{flex:none;width:40px;height:40px;margin-right:-6px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px;color:#fff}
   .mtabs .ms{display:flex;gap:7px;margin-top:8px}
-  .mtabs .ms button{flex:1 1 auto;min-width:0;padding:8px 4px;border-radius:999px;font-size:14px;font-weight:600;color:#fff;background:rgba(120,120,128,.34);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+  .mtabs .ms button{flex:1 1 auto;min-width:0;padding:8px 4px;border-radius:999px;font-size:14px;font-weight:600;color:#fff;background:rgba(120,120,128,.26)}
   .mtabs .ms button.on{background:#fff;color:#000}
   .ghead{display:flex;margin-left:auto}
   /* главный кадр */
-  .hero{height:128vw}
+  .hero{top:calc(env(safe-area-inset-top,0px) + 106px);left:16px;right:16px;height:122vw;border-radius:24px;background:#141416;transform:translateZ(0)}
   .hero .bg{background-position:center top;transform:none}
-  .hero .shade{background:linear-gradient(0deg,#000 1%,rgba(0,0,0,.72) 24%,rgba(0,0,0,0) 56%),linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,0) 30%)}
-  .heroInfo{min-height:124vw;max-width:none;padding:0 24px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;touch-action:pan-y}
-  .heroInfo h1{font-size:36px;line-height:1.02;margin:8px 0 10px}
+  .hero .shade{background:linear-gradient(0deg,rgba(0,0,0,.94) 0%,rgba(0,0,0,.74) 28%,rgba(0,0,0,0) 62%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);border-radius:24px}
+  .heroInfo{margin:0 16px;min-height:calc(env(safe-area-inset-top,0px) + 106px + 122vw);max-width:none;padding:0 18px 16px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;touch-action:pan-y}
+  .heroInfo h1{font-size:33px;line-height:1.02;margin:8px 0 10px}
   .kicker{font-size:11.5px;letter-spacing:.1em}
+  .heroInfo .kicker{text-shadow:0 1px 10px rgba(0,0,0,.9);color:var(--gold2)}
   .meta{font-size:14px;line-height:1.5}
   .meta > *{margin:0 4px}
-  .dinfo .meta .gd{display:none}.dinfo .meta .gn{flex-basis:100%;color:rgba(235,235,245,.6)}
+  .meta .gd{display:none}.meta .gn{flex-basis:100%;color:rgba(235,235,245,.6)}
   .score .vt{display:none}
   .heroInfo .meta{justify-content:center}
   .meta .dot{width:3px;height:3px}
@@ -756,15 +757,16 @@ body:not(.lite) .modal.open .detail,body:not(.lite) .modal.open{animation:vin .2
   .btn svg{margin-right:8px}
   .btn.round{flex:none;width:48px;height:48px;padding:0;justify-content:center}
   .btn{white-space:nowrap}
-  .heroInfo .btns{width:100%;flex-wrap:nowrap;gap:10px}
+  .heroInfo .btns{width:100%;flex-wrap:nowrap;gap:8px}
   .heroInfo .btns > *{margin:0}
-  .heroInfo .btns .btn:not(.round){flex:1;justify-content:center;padding:14px 8px}
+  .heroInfo .btns .btn:not(.round){flex:1 1 0;min-width:0;justify-content:center;padding:14px 6px}
+  .heroInfo .btns [data-item] svg{display:none}
   .dots{margin:14px 0 0}
   .dots i{width:6px;height:6px;margin:0 3px}
   .dots i.on{width:18px;background:#fff}
   /* ряды и сетки */
-  .rowTitle{font-size:21px;margin:28px 0 0;padding:0 20px;flex-wrap:wrap}
-  .rowTitle small{font-size:13px;margin-left:8px}
+  .rowTitle{font-size:21px;margin:28px 0 0;padding:0 20px;flex-wrap:wrap;gap:2px 8px}
+  .rowTitle small{font-size:13px;margin-left:0}
   .rail{padding:12px 20px 4px;scroll-snap-type:x proximity;scroll-padding:0 20px;-webkit-overflow-scrolling:touch}
   .rail > *{margin-right:12px;scroll-snap-align:start}
   .card{width:34vw}.lcard{width:72vw}
@@ -781,8 +783,8 @@ body:not(.lite) .modal.open .detail,body:not(.lite) .modal.open{animation:vin .2
   .tcard .p{width:32vw;height:48vw}
   .more-card{width:34vw;height:51vw;font-size:14px;border-radius:12px}
   .more-card svg{font-size:28px;margin-bottom:8px}
-  .mood{width:58vw;height:104px;border-radius:16px;padding:14px 16px}
-  .mood b{font-size:18px}.mood small{font-size:12.5px;margin-top:4px}
+  .mood{width:62vw;height:116px;border-radius:16px;padding:14px 16px}
+  .mood b{font-size:18px}.mood small{font-size:12.5px;margin-top:4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mood .mi{top:14px;left:16px;font-size:24px}
   .grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:20px 11px;padding:12px 20px 0}
   .skel{padding:12px 20px}
@@ -814,12 +816,20 @@ body:not(.lite) .modal.open .detail,body:not(.lite) .modal.open{animation:vin .2
   .bar.fit .fbtn svg{margin:0;font-size:19px;opacity:1}
   .bar.fit .fbtn.set{color:var(--gold2)}
   .chip{padding:9px 15px;font-size:14px}
-  .catBar{padding:0 20px 4px;overflow-x:auto;scrollbar-width:none}
-  .catBar .genres{flex:none;overflow:visible;padding:0}
+  .catBar{padding:0 20px 4px;display:flex;gap:8px}
+  .catBar .genres{display:none}
   .fopen{padding:9px 15px;font-size:14px;margin-right:8px}
   .fopen svg{font-size:17px;margin-right:7px}
   .fopen em{font-size:12px;min-width:19px;height:19px;padding:0 5px;margin-left:7px}
   .fopen.ghost{margin-left:0}
+  .catBar .fopen{flex:1 1 auto;min-width:0;margin:0;justify-content:center;height:42px;padding:0 10px;white-space:nowrap}
+  .catBar .fopen.phOnly{display:inline-flex}
+  .catBar .fopen span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .catBar .fopen.phOnly svg{margin:0 0 0 6px;font-size:14px}
+  .catBar .fopen[data-random]{flex:none;width:42px;padding:0}
+  .catBar .fopen[data-random] span{display:none}
+  .catBar .fopen[data-random] svg{margin:0;font-size:20px}
+  .catBar .fopen.set{background:rgba(217,178,111,.22);color:var(--gold2)}
   .gpill{padding:9px 15px;font-size:14px}
   .genres > *{margin-right:8px}
   .active{padding:10px 20px 0}
@@ -925,14 +935,19 @@ body:not(.lite) .modal.open .detail,body:not(.lite) .modal.open{animation:vin .2
   .dhead h3{font-size:28px}
   .dhead .btn{margin:0 0 0 8px;padding:10px 15px;font-size:15px}
   .dhead [data-fapply]{position:absolute;z-index:3;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);margin:0;justify-content:center;padding:16px;font-size:17px}
-  .dbody{flex-direction:column;border-top:0}
-  .dcats{width:auto;display:flex;overflow-x:auto;padding:4px 20px 12px;border-right:0}
-  .dcat{width:auto;flex:none;margin:0 8px 0 0;padding:9px 15px;border-radius:999px;background:rgba(255,255,255,.1)}
-  .dcat small,.dcat.on::before{display:none}
-  .dcat b{font-size:14px;white-space:nowrap}
-  .dcat.on{background:#fff}.dcat.on b{color:#000}
-  .dcat.set:not(.on) b{color:var(--gold2)}
-  .dpane{padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 100px)}
+  .dhead [data-close]{width:40px;height:40px;padding:0;justify-content:center;font-size:0}
+  .dhead [data-close] svg{margin:0;font-size:18px}
+  .dbody{display:block;border-top:0;overflow:hidden}
+  .dcats{width:100%;height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px calc(env(safe-area-inset-bottom,0px) + 100px);border-right:0}
+  .dcat{display:flex;align-items:center;width:100%;margin:0 0 8px;padding:0 14px;height:56px;border-radius:16px;background:#19191b}
+  .dcat b{flex:none;font-size:16.5px;font-weight:600;color:#fff;white-space:nowrap}
+  .dcat small{flex:1;min-width:0;margin:0 8px 0 14px;text-align:right;font-size:14.5px;color:rgba(235,235,245,.5)}
+  .dcat svg{flex:none;font-size:16px;color:rgba(235,235,245,.4);transition:transform .22s}
+  .dcat.on{background:#19191b}.dcat.on::before{display:none}
+  .dcat.on svg{transform:rotate(180deg)}
+  .dpane{overflow:visible;padding:6px 2px 18px}
+  .dpane:empty{display:none}
+  .drawer::after{content:"";position:absolute;z-index:2;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom,0px) + 104px);background:linear-gradient(0deg,#0b0b0c 45%,rgba(11,11,12,0));pointer-events:none}
   .dpane h4{font-size:12px;margin:8px 0 10px}
   .dpane .hint{font-size:13.5px}
   .clist{grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:9px}
@@ -944,7 +959,7 @@ body:not(.lite) .modal.open .detail,body:not(.lite) .modal.open{animation:vin .2
   .ystep .mid small{font-size:11px}.ystep .mid b{font-size:27px}
   .ystep i{width:36px;height:36px;font-size:20px}
   .ydash{width:12px;height:2px;margin:0 8px}
-  .yslider{height:40px;margin:0 14px 4px}
+  .yslider{height:40px;margin:0 16px 4px}
   .yslider .ytrack{top:17px;height:6px}
   .yh{top:20px;width:28px;height:28px;margin:-14px 0 0 -14px}
   .yscale{font-size:12px;margin-bottom:18px}
@@ -972,6 +987,7 @@ body:not(.lite) .modal.open .detail,body:not(.lite) .modal.open{animation:vin .2
   .toast,body:not(.lite) .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 8px);font-size:14px;padding:11px 20px;max-width:86vw;width:max-content;text-align:center;transform:translate(-50%,-14px);transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1)}
   .toast.show{transform:translate(-50%,0)!important}
 }
+@media (max-width:350px){ .heroInfo .btns .btn:not(.round){font-size:14.5px} .heroInfo .btns .btn:not(.round) svg{display:none} }
 @keyframes upin{from{transform:translateY(100%)}to{transform:none}}
 </style>
 </head>
@@ -1427,7 +1443,7 @@ function heroHTML(it){
   return `<div class="heroInfo" id="heroInfo">
     <div class="kicker">${it.type==='tv'?'Сериал':'Фильм'}${it._kicker?' · '+it._kicker:''}</div>
     <h1>${esc(it.title)}</h1>
-    <div class="meta">${rm}${rm?'<span class="dot"></span>':''}${it.year?`<span>${it.year}</span>`:''}${g.length?`<span class="dot"></span><span>${g.join(', ')}</span>`:''}${it.age?`<span class="age">${it.age}+</span>`:''}</div>
+    <div class="meta">${rm}${rm?'<span class="dot"></span>':''}${it.year?`<span>${it.year}</span>`:''}${it.age?`<span class="age">${it.age}+</span>`:''}${g.length?`<span class="dot gd"></span><span class="gn">${g.join(', ')}</span>`:''}</div>
     <div class="overview">${esc(it.short || it.overview)}</div>
     <div class="btns">
       <button class="btn main f" data-watch="${k}">${ICON.play}Смотреть</button>
@@ -1619,7 +1635,8 @@ views.catalog = async (v, prev) => {
     <div class="pageHead"><h2>${SECTIONS[v].title}</h2><span class="count" id="count"></span></div>
     <div class="catBar">
       <button class="fopen f" data-fopen="1">${ICON.sliders}Фильтры${act.length?`<em>${act.length}</em>`:''}</button>
-      <button class="fopen ghost f" data-random="cat">${ICON.dice}Случайный</button>
+      <button class="fopen ghost f phOnly ${st.genre?'set':''}" data-fopen="genre"><span>${st.genre ? esc(cap(st.genre)) : 'Жанр'}</span>${ICON.down}</button>
+      <button class="fopen ghost f" data-random="cat" aria-label="Случайный">${ICON.dice}<span>Случайный</span></button>
       <div class="gsep"></div>
       <div class="genres">${genres.map(o => `<button class="gpill f ${st.genre===o[0]?'on':''}" data-genre="${esc(o[0])}">${esc(o[1])}</button>`).join('')}</div>
     </div>
@@ -1719,22 +1736,28 @@ const FCATS = v => [['sort','Порядок'],['years','Годы выпуска'
 const SORT_HINT = {new:'Сначала свежие годы, внутри года — самые обсуждаемые', rating:'Сначала с самой высокой оценкой', votes:'Сначала то, что смотрело больше всего людей', old:'От старых фильмов к новым'};
 const AVAIL_HINT = {digital:'Скрывать фильмы, которые вышли в кино меньше 2,5 месяцев назад и ещё могут быть недоступны', all:'Показывать всё, включая премьеры, которые сейчас идут в кинотеатрах'};
 const DECADES = [['','','Любые'],[String(Y-2),String(Y),'Последние 3 года'],['2020',String(Y),'2020-е'],['2010','2019','2010-е'],['2000','2009','2000-е'],['1990','1999','1990-е'],['1980','1989','1980-е'],['1970','1979','1970-е'],[String(MIN_YEAR),'1969','До 1970']];
-const FKEYS = ['len','yFrom','yTo','countries','list','src','rating','votes','sort','avail'];
+const PHONE = () => window.matchMedia('(max-width:760px)').matches;
+const FKEYS = ['genre','len','yFrom','yTo','countries','list','src','rating','votes','sort','avail'];
 let fd = null;
 function openFilters(cat){
   const st = catState[view];
   const t = {}; FKEYS.forEach(k => t[k] = Array.isArray(st[k]) ? st[k].slice() : st[k]);
-  fd = {v:view, t:t, cat:cat || 'sort'};
+  const ph = PHONE();
+  fd = {v:view, t:t, ph:ph, cat:cat || (ph ? '' : 'sort')};
   $('#fdBody').innerHTML = `<div class="dhead"><h3>Фильтры</h3>
       <button class="btn main f" data-fapply="1">${ICON.check}Показать</button>
       <button class="btn f" data-freset="1">Сбросить</button>
       <button class="btn f" data-close="1">${ICON.back}Назад</button></div>
     <div class="dbody"><div class="dcats" id="dcats"></div><div class="dpane" id="dpane"></div></div>`;
-  $('#dcats').innerHTML = FCATS(fd.v).map(c => `<button class="dcat f" data-fcat="${c[0]}"><b>${c[1]}</b><small></small></button>`).join('');
+  $('#fdBody').classList.toggle('acc', ph);
+  $('#dcats').innerHTML = (ph ? [['genre','Жанр']] : []).concat(FCATS(fd.v)).map(c => `<button class="dcat f" data-fcat="${c[0]}"><b>${c[1]}</b><small></small>${ph ? ICON.down : ''}</button>`).join('');
   refreshCats(); drawPane();
   openModal('#fdrawer');
+  if(ph) showCat();
   setTimeout(() => { const c = $('.dcat.on'); if(c) c.focus() }, 20);
 }
+// раскрытый раздел — к верху списка
+function showCat(){ const c = $('.dcat.on'), b = $('#dcats'); if(!b) return; b.scrollTop = c ? Math.max(0, c.getBoundingClientRect().top - b.getBoundingClientRect().top + b.scrollTop - 6) : 0 }
 function catValue(k, t){
   if(k==='sort') return (SORTS.find(o => o[0]===t.sort)||[,''])[1];
   if(k==='avail') return (AVAIL.find(o => o[0]===t.avail)||[,''])[1];
@@ -1755,6 +1778,7 @@ function setYears(f, to){
 const radio = (key, val, label, hint, on) => `<button class="citem f ${on?'on':''}" data-fset="${key}" data-fval="${esc(val)}"><span class="box r">${ICON.check}</span><span class="tx">${esc(label)}${hint?`<small>${esc(hint)}</small>`:''}</span></button>`;
 function paneHTML(){
   const t = fd.t, k = fd.cat;
+  if(k==='genre') return `<div class="clist">${[''].concat(KP_GENRES).map(g => radio('genre', g, g ? cap(g) : 'Все жанры', '', t.genre===g)).join('')}</div>`;
   if(k==='sort') return `<h4>Как сортировать</h4><div class="clist one">${SORTS.map(o => radio('sort', o[0], o[1], SORT_HINT[o[0]], t.sort===o[0])).join('')}</div>`;
   if(k==='len') return `<h4>Сколько есть времени</h4><p class="hint">Например, «До 1,5 часа» — успеете до сна.</p><div class="clist one">${LENS.map(o => radio('len', o[0], o[1], '', t.len===o[0])).join('')}</div>`;
   if(k==='avail') return `<h4>Что показывать</h4><div class="clist one">${AVAIL.map(o => radio('avail', o[0], o[1], AVAIL_HINT[o[0]], t.avail===o[0])).join('')}</div>`;
@@ -1762,7 +1786,7 @@ function paneHTML(){
   if(k==='years'){
     const y = yearsOf(t), span = Y - MIN_YEAR;
     const l = (y.f - MIN_YEAR) / span * 100, w = Math.max(1, (y.to - y.f) / span * 100);
-    return `<h4>Диапазон</h4><p class="hint">Зажмите стрелку — год побежит. Полоску ниже можно тянуть указкой пульта, колёсико тоже меняет год.</p>
+    return `<h4>Диапазон</h4><p class="hint">${fd.ph ? 'Двигайте кружки или зажмите стрелку.' : 'Зажмите стрелку — год побежит. Полоску ниже можно тянуть указкой пульта, колёсико тоже меняет год.'}</p>
       <div class="yrange">
         <button class="ystep f" data-ystep="f"><i data-yd="-1">‹</i><span class="mid"><small>С года</small><b id="ybF">${y.f}</b></span><i data-yd="1">›</i></button>
         <span class="ydash"></span>
@@ -1787,10 +1811,13 @@ function paneHTML(){
 }
 function drawPane(keepFocus){
   const pane = $('#dpane'); if(!pane) return;
+  const sc = $('#dcats'), st0 = sc.scrollTop;
+  if(fd.ph){ const c = $('.dcat.on'); if(c){ if(c.nextElementSibling !== pane) c.after(pane) } else if(pane.parentNode !== sc) sc.appendChild(pane) }
   const fs = Array.from(pane.querySelectorAll('.f')), idx = keepFocus ? fs.indexOf(document.activeElement) : -1, top = pane.scrollTop;
   pane.innerHTML = paneHTML();
   if(keepFocus){ pane.scrollTop = top; const n = pane.querySelectorAll('.f')[idx]; if(n) n.focus({preventScroll:true}) }
   else pane.scrollTop = 0;
+  if(fd.ph) sc.scrollTop = st0;
 }
 function fdChanged(){ drawPane(true); refreshCats() }
 function updYearsUI(){
@@ -1856,9 +1883,10 @@ $('#fdrawer').addEventListener('click', e => {
   if(!b || !fd) return;
   const d = b.dataset, t = fd.t;
   if(d.fapply){ closeModals(); return }
+  if(d.fcat && fd.ph){ fd.cat = fd.cat === d.fcat ? '' : d.fcat; refreshCats(); drawPane(); if(fd.cat) showCat(); return }
   if(d.fcat){ if(fd.cat !== d.fcat){ fd.cat = d.fcat; refreshCats(); drawPane() } return }
   if(d.yd) return;   // обрабатывается в pointerdown (с удержанием)
-  if(d.freset){ const f = freshState(); FKEYS.forEach(k => { if(k!=='src') t[k] = f[k] }); fdChanged(); toast('Фильтры сброшены'); return }
+  if(d.freset){ const f = freshState(); FKEYS.forEach(k => { if(k!=='src' && (k!=='genre' || fd.ph)) t[k] = f[k] }); fdChanged(); toast('Фильтры сброшены'); return }
   if(d.fset){ t[d.fset] = d.fval }
   if(d.yp !== undefined){ const p = d.yp.split('|'); t.yFrom = p[0]; t.yTo = p[1] }
   if(d.cclear) t.countries = [];
@@ -1868,7 +1896,7 @@ $('#fdrawer').addEventListener('click', e => {
 });
 document.addEventListener('focusin', e => {
   const c = e.target.closest && e.target.closest('.dcat');
-  if(c && fd && fd.cat !== c.dataset.fcat){ fd.cat = c.dataset.fcat; refreshCats(); drawPane() }
+  if(c && fd && !fd.ph && fd.cat !== c.dataset.fcat){ fd.cat = c.dataset.fcat; refreshCats(); drawPane() }
 });
 
 /* --- календарь серий из закладок --- */
@@ -2084,36 +2112,49 @@ function attachSuggest(inSel, boxSel, attr, withPeople){
     }, 350) });
 }
 const fieldBtns = mic => `<button type="button" class="sfX f" data-clear="1" aria-label="Стереть">${ICON.x}</button><button type="button" class="sfMic f" id="${mic}" aria-label="Голосом">${ICON.mic}</button>`;
-/* Одна запись за раз. Новая запись стирает старый текст; повторное нажатие — закончить и искать то, что услышали. */
-let voice = null;
+/* Голос. На iPhone микрофон освобождается не сразу: вторая запись, начатая раньше события onend, молча ничего не слышит.
+   Поэтому распознаватель один на всё время, а новая запись стартует только после onend предыдущей. */
+let voice = null, recog = null, recogLive = false;
+function dropRecog(){ const r = recog; recog = null; recogLive = false; if(r){ r.onresult = r.onerror = r.onend = r.onstart = null; try{ r.abort() }catch(e){} } }
 function stopVoice(use){
   const v = voice; if(!v) return; voice = null;
-  clearTimeout(v.t); v.btn.classList.remove('on'); v.inp.placeholder = v.ph;
-  v.r.onresult = v.r.onerror = v.r.onend = null;
-  try{ v.r.abort() }catch(e){}
+  clearTimeout(v.t); clearTimeout(v.w); v.btn.classList.remove('on'); v.inp.placeholder = v.ph;
+  if(recog && recogLive) try{ recog.stop() }catch(e){}
   if(use && v.text && v.onFinal) v.onFinal();
 }
 function voiceInto(inp, btn, onFinal){
   if(voice){ const same = voice.btn === btn; stopVoice(same); if(same) return }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!SR){ nativeFocus.call(inp); toast(TV_MODE() ? 'Зажмите кнопку микрофона на пульте и скажите название' : 'Нажмите микрофон на клавиатуре и скажите название'); return }
-  const start = attempt => {
-    const r = new SR(), me = {r:r, btn:btn, inp:inp, onFinal:onFinal, text:'', ph:inp.placeholder, t:0};
-    r.lang = 'ru-RU'; r.interimResults = true; r.maxAlternatives = 1; r.continuous = false;
-    const quiet = ms => { clearTimeout(me.t); me.t = setTimeout(() => { if(voice === me) stopVoice(true) }, ms) };   // iPhone не всегда сам понимает, что вы замолчали
+  const me = {btn:btn, inp:inp, onFinal:onFinal, text:'', ph:inp.placeholder, t:0, w:0, tries:0};
+  voice = me; inp.value = ''; inp.dispatchEvent(new Event('input')); inp.placeholder = 'Секунду…'; btn.classList.add('on');
+  const quiet = ms => { clearTimeout(me.t); me.t = setTimeout(() => { if(voice !== me) return; const got = !!me.text; stopVoice(true); if(!got){ dropRecog(); toast('Ничего не услышал — нажмите ещё раз') } }, ms) };
+  const begin = () => {
+    if(voice !== me) return;
+    if(!recog){ recog = new SR(); recog.lang = 'ru-RU'; recog.interimResults = true; recog.maxAlternatives = 1; recog.continuous = false }
+    const r = recog, t0 = Date.now(); let failed = '';
+    const again = () => { dropRecog(); if(++me.tries > 2){ stopVoice(); toast('Не получилось — нажмите микрофон на клавиатуре'); return } me.w = setTimeout(begin, 350) };
+    r.onstart = () => { clearTimeout(me.w); if(voice === me) inp.placeholder = 'Говорите…' };
     r.onresult = e => { if(voice !== me) return;
       me.text = Array.from(e.results).map(x => x[0].transcript).join(' ').replace(/\s+/g, ' ').trim().replace(/[.!?]+$/, '');
+      if(!me.text) return;
       inp.value = me.text; inp.dispatchEvent(new Event('input'));
       if(e.results[e.results.length-1].isFinal) stopVoice(true); else quiet(1800) };
-    r.onerror = e => { if(voice !== me) return; const c = e.error; stopVoice(!!me.text);
-      if(me.text || c === 'aborted') return;
-      toast(c === 'not-allowed' ? 'Разрешите доступ к микрофону в настройках браузера' : c === 'service-not-allowed' ? 'Здесь голос недоступен — нажмите микрофон на клавиатуре' : c === 'no-speech' ? 'Ничего не услышал — попробуйте ещё раз' : 'Не получилось — попробуйте ещё раз') };
-    r.onend = () => { if(voice === me) stopVoice(true) };
-    try{ r.start() }catch(err){ if(attempt < 3) setTimeout(() => { if(!voice) start(attempt + 1) }, 300); else toast('Голосовой ввод недоступен — наберите текст'); return }
-    voice = me; inp.value = ''; inp.dispatchEvent(new Event('input')); inp.placeholder = 'Говорите…'; btn.classList.add('on'); quiet(9000);
+    r.onerror = e => { failed = e.error || 'x' };
+    r.onend = () => { recogLive = false; if(voice !== me) return;
+      if(me.text){ stopVoice(true); return }
+      if(failed === 'not-allowed' || failed === 'service-not-allowed'){ stopVoice(); dropRecog(); toast(failed === 'not-allowed' ? 'Разрешите доступ к микрофону в настройках браузера' : 'Здесь голос недоступен — нажмите микрофон на клавиатуре'); return }
+      if(failed !== 'no-speech' && Date.now() - t0 < 1500){ again(); return }   // оборвалось сразу — пробуем ещё раз сами
+      stopVoice(); dropRecog(); toast('Ничего не услышал — нажмите ещё раз') };
+    try{ r.start(); recogLive = true }catch(err){ again(); return }
+    me.w = setTimeout(() => { if(voice === me && inp.placeholder !== 'Говорите…' && !me.text) again() }, 2500);
+    quiet(9000);
   };
-  start(1);
+  if(!recogLive){ begin(); return }
+  const since = Date.now();   // предыдущая запись ещё закрывается
+  (function wait(){ if(voice !== me) return; if(!recogLive){ begin(); return } if(Date.now() - since > 1500){ dropRecog(); me.w = setTimeout(begin, 250); return } me.w = setTimeout(wait, 40) })();
 }
+document.addEventListener('visibilitychange', () => { if(document.hidden){ stopVoice(); dropRecog() } });
 
 /* --- поиск --- */
 let lastQuery = '', searchScope = 'all', sugT = 0, sugTok = 0;
@@ -2693,7 +2734,7 @@ document.addEventListener('click', e => {
   if(d.watchNoyear){ rezkaSearch(watchTitle(findItem(d.watchNoyear))); return }
   if(d.save){ const it = findItem(d.save); toggleSave(it); const tl = mstack[mstack.length-1]; if(detailOpen() && tl && tl.redraw){ tl.redraw(); return } t.innerHTML = d.icon ? (isSaved(it)?ICON.check:ICON.plus) : (isSaved(it) ? ICON.check+'В закладках' : ICON.plus+'В закладки'); return }
   if(d.seen){ const s = saved.find(x=>x.key===d.seen); s.seen = s.last.id; saveAll(); toast('Отмечено'); t.remove(); const b = $('#detailBody .epbox'); if(b) b.remove(); $('#detailBody [data-watch]').focus(); return }
-  if(d.fopen){ openFilters(); return }
+  if(d.fopen){ openFilters(d.fopen==='1' ? '' : d.fopen); return }
   if(d.random){ startRandom(d.random); return }
   if(d.rand){ nextRandom(); return }
   if(d.mood !== undefined){ const m = MOODS[+d.mood]; if(!catState.movie) catState.movie = freshState();
